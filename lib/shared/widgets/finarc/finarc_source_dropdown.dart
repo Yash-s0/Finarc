@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -51,9 +53,9 @@ class FinarcSourceDropdown<T> extends StatelessWidget {
             : options
                   .firstWhere((option) => option.value == selectedValue)
                   .label;
-        final menuBackground = isDark
-            ? AppColors.darkSurfaceHigh
-            : AppColors.lightSurface;
+        final menuBackground = Glass.inset(
+          isDark ? Brightness.dark : Brightness.light,
+        );
         final borderColor = isDark
             ? AppColors.darkBorder
             : AppColors.lightBorder;

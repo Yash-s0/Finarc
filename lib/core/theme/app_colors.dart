@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const darkBg = Color(0xFF0A0A0A);
+  static const darkBg = Color(0xFF070A13);
   static const darkSurface = Color(0xFF141414);
   static const darkSurfaceHigh = Color(0xFF1E1E1E);
-  static const darkSurfaceLow = Color(0xFF0A0A0A);
+  static const darkSurfaceLow = Color(0xFF0B0F1C);
   static const darkBorder = Color(0xFF2A2A2A);
   static const darkPrimary = Color(0xFF6366F1);
   static const darkPrimarySoft = Color(0xFF1E1B4B);
@@ -27,7 +27,7 @@ class AppColors {
   static const lightOrange = lightWarning;
   static const lightPink = lightError;
 
-  static const lightBg = Color(0xFFF6F7FB);
+  static const lightBg = Color(0xFFF1F3FB);
   static const lightSurface = Color(0xFFFFFFFF);
   static const lightSurfaceHigh = Color(0xFFF1F3F8);
   static const lightSurfaceLow = Color(0xFFF0F1F3);
@@ -46,6 +46,12 @@ class AppColors {
   static const darkHeroGradientEnd = darkSurfaceHigh;
   static const lightHeroGradientStart = Color(0xFFEEF2FF);
   static const lightHeroGradientEnd = Color(0xFFE0E7FF);
+
+  // ── Glass helpers ──
+  static const glassOrbIndigo = Color(0xFF6366F1);
+  static const glassOrbCyan = Color(0xFF22D3EE);
+  static const glassOrbViolet = Color(0xFF8B5CF6);
+  static const glassOrbRose = Color(0xFFF0ABFC);
 
   // ── Glow helpers ──
   static const darkGlow = Color(0x1F6366F1);

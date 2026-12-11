@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -59,7 +61,7 @@ class FinarcTransactionTile extends StatelessWidget {
         vertical: compact ? 7 : 10,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceLow : AppColors.lightSurfaceHigh,
+        color: Glass.inset(isDark ? Brightness.dark : Brightness.light),
         borderRadius: BorderRadius.circular(
           compact ? AppRadius.md : AppRadius.lg,
         ),

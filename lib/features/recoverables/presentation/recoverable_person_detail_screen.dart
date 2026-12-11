@@ -41,7 +41,11 @@ class _RecoverablePersonDetailScreenState
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (data) {
           final group = data.groups
-              .where((group) => group.partyName == widget.partyName)
+              .where(
+                (group) =>
+                    RecoverablesService.partyKey(group.partyName) ==
+                    RecoverablesService.partyKey(widget.partyName),
+              )
               .cast<RecoverablePartyGroup?>()
               .firstWhere((group) => group != null, orElse: () => null);
           if (group == null) {

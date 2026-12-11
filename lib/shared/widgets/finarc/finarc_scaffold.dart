@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
+
 class FinarcScaffold extends StatelessWidget {
   const FinarcScaffold({
     super.key,
@@ -20,12 +22,19 @@ class FinarcScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: appBar,
-      body: SafeArea(top: appBar == null, bottom: safeAreaBottom, child: body),
-      floatingActionButton: floatingActionButton,
-      floatingActionButtonLocation: floatingActionButtonLocation,
-      bottomNavigationBar: bottomNavigationBar,
+    return GlassBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: appBar,
+        body: SafeArea(
+          top: appBar == null,
+          bottom: safeAreaBottom,
+          child: body,
+        ),
+        floatingActionButton: floatingActionButton,
+        floatingActionButtonLocation: floatingActionButtonLocation,
+        bottomNavigationBar: bottomNavigationBar,
+      ),
     );
   }
 }

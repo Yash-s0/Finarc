@@ -187,9 +187,14 @@ class _AppShellState extends State<AppShell> {
           padding: const EdgeInsets.only(top: 4),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Theme.of(context).navigationBarTheme.backgroundColor,
+              color: Glass.overlayTint(
+                Theme.of(context).brightness,
+                alpha: 0.78,
+              ),
               border: Border(
-                top: BorderSide(color: Theme.of(context).dividerColor),
+                top: BorderSide(
+                  color: Glass.border(Theme.of(context).brightness),
+                ),
               ),
             ),
             child: NavigationBar(

@@ -137,6 +137,121 @@ void main() {
     expect(snapshot.normalRecoverables, closeTo(2050, 0.01));
   });
 
+  test('party names differing by case or spacing are one person', () async {
+    await addRecoverable(
+      title: 'Lunch',
+      partyName: 'Rahul',
+      amount: 1000,
+      date: DateTime(2026, 5, 20),
+      paymentSourceType: PaymentSourceType.bank,
+      paymentSourceId: bankId,
+    );
+    await addRecoverable(
+      title: 'Snacks',
+      partyName: '  rahul ',
+      amount: 400,
+      date: DateTime(2026, 5, 24),
+      paymentSourceType: PaymentSourceType.cash,
+      paymentSourceId: cashId,
+    );
+    await addRecoverable(
+      title: 'Cab',
+      partyName: 'RAHUL  Sharma',
+      amount: 100,
+      date: DateTime(2026, 5, 22),
+      paymentSourceType: PaymentSourceType.bank,
+      paymentSourceId: bankId,
+    );
+
+    final service = serviceFor(now: () => DateTime(2026, 5, 25));
+    final snapshot = await service.buildSnapshot();
+
+    expect(snapshot.groups, hasLength(2));
+    final rahul = snapshot.groups.firstWhere(
+      (g) => RecoverablesService.partyKey(g.partyName) == 'rahul',
+    );
+    expect(rahul.transactionCount, 2);
+    expect(rahul.remainingTotal, closeTo(1400, 0.01));
+    // Shows the spelling from the newest transaction, trimmed.
+    expect(rahul.partyName, 'rahul');
+
+    // Recording a recovery under any spelling settles across all spellings.
+    final result = await service.recordRecovery(
+      partyName: 'RAHUL',
+      amount: 1400,
+      destinationSourceType: PaymentSourceType.bank,
+      destinationSourceId: bankId,
+    );
+    expect(result.appliedAmount, closeTo(1400, 0.01));
+    expect(result.updatedTransactionCount, 2);
+    expect(await service.getPartyGroup('Rahul'), equals(null));
+    final after = await service.buildSnapshot();
+    expect(after.groups.map((g) => g.partyName), ['RAHUL Sharma']);
+  });
+
+  test('partial share is the recoverable base and survives edits', () async {
+    final id = await engine.addTransaction(
+      AddTransactionInput(
+        type: PaymentSourceType.bank,
+        amount: 1000,
+        title: 'Dinner',
+        category: 'Food',
+        transactionDate: DateTime(2026, 5, 24),
+        paymentSourceType: PaymentSourceType.bank,
+        paymentSourceId: bankId,
+        cashbackAmount: 100,
+        isForOthers: true,
+        recoverablePartyName: 'Rahul',
+        recoverableShareAmount: 400,
+      ),
+    );
+
+    final service = serviceFor(now: () => DateTime(2026, 5, 25));
+    var snapshot = await service.buildSnapshot();
+    expect(snapshot.normalRecoverables, closeTo(400, 0.01));
+    expect(snapshot.groups.single.originalTotal, closeTo(400, 0.01));
+
+    // Re-saving with the same share keeps the receivable at 400.
+    await engine.updateTransaction(
+      id,
+      AddTransactionInput(
+        type: PaymentSourceType.bank,
+        amount: 1000,
+        title: 'Dinner (edited)',
+        category: 'Food',
+        transactionDate: DateTime(2026, 5, 24),
+        paymentSourceType: PaymentSourceType.bank,
+        paymentSourceId: bankId,
+        cashbackAmount: 100,
+        isForOthers: true,
+        recoverablePartyName: 'Rahul',
+        recoverableShareAmount: 400,
+      ),
+    );
+    snapshot = await service.buildSnapshot();
+    expect(snapshot.normalRecoverables, closeTo(400, 0.01));
+
+    // A share larger than amount - cashback is clamped to it.
+    await engine.addTransaction(
+      AddTransactionInput(
+        type: PaymentSourceType.bank,
+        amount: 500,
+        title: 'Cab',
+        category: 'Travel',
+        transactionDate: DateTime(2026, 5, 24),
+        paymentSourceType: PaymentSourceType.bank,
+        paymentSourceId: bankId,
+        cashbackAmount: 50,
+        isForOthers: true,
+        recoverablePartyName: 'Neha',
+        recoverableShareAmount: 9999,
+      ),
+    );
+    snapshot = await service.buildSnapshot();
+    final neha = snapshot.groups.firstWhere((g) => g.partyName == 'Neha');
+    expect(neha.originalTotal, closeTo(450, 0.01));
+  });
+
   test('nearest due date is selected from related card bills', () async {
     final now = DateTime.now();
     final olderCycle = DateTime(now.year, now.month - 1, 2);

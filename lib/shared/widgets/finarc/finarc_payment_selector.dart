@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import 'finarc_primary_button.dart';
@@ -170,9 +172,7 @@ class FinarcPaymentSelector extends StatelessWidget {
               ? (isDark
                     ? AppColors.darkPrimarySoft
                     : AppColors.lightPrimarySoft)
-              : (isDark
-                    ? AppColors.darkSurfaceLow
-                    : AppColors.lightSurfaceHigh),
+              : (Glass.inset(isDark ? Brightness.dark : Brightness.light)),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
@@ -215,9 +215,7 @@ class FinarcPaymentSelector extends StatelessWidget {
           decoration: BoxDecoration(
             color: isSelected
                 ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                : (isDark
-                      ? AppColors.darkSurfaceLow
-                      : AppColors.lightSurfaceHigh),
+                : (Glass.inset(isDark ? Brightness.dark : Brightness.light)),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected
@@ -264,7 +262,7 @@ class FinarcPaymentSelector extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceLow : AppColors.lightSurfaceHigh,
+        color: Glass.inset(isDark ? Brightness.dark : Brightness.light),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 
@@ -54,7 +56,7 @@ class FinarcActionChip extends StatelessWidget {
       ).textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),
       backgroundColor: selected
           ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-          : (isDark ? AppColors.darkSurfaceLow : AppColors.lightSurfaceHigh),
+          : (Glass.inset(isDark ? Brightness.dark : Brightness.light)),
       side: BorderSide(
         color: selected
             ? (isDark ? AppColors.darkAccent : AppColors.lightAccent)

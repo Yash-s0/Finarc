@@ -162,7 +162,7 @@ class _TransactionDetailScreenState
                 ? (double.tryParse(_cashback.text) ?? txn.cashbackAmount)
                 : 0.0;
             final recoverableBase = _forOthers
-                ? (formAmount - formCashback).clamp(0, formAmount).toDouble()
+                ? _effectiveRecoverableBase(txn, formAmount, formCashback)
                 : 0.0;
             final recoveredAmount = _forOthers
                 ? txn.recoveredAmount.clamp(0, recoverableBase).toDouble()
@@ -565,7 +565,7 @@ class _TransactionDetailScreenState
       final recoverableParty = _recoverableParty.text.trim();
       final forOthers = recoverableParty.isNotEmpty;
       final recoverableBase = forOthers
-          ? (amount - cashback).clamp(0, amount).toDouble()
+          ? _effectiveRecoverableBase(txn, amount, cashback)
           : 0.0;
       final recoveredAmount = forOthers
           ? txn.recoveredAmount.clamp(0, recoverableBase).toDouble()
@@ -623,6 +623,16 @@ class _TransactionDetailScreenState
                   : null,
               recoveredAmount: recoveredAmount,
               recoverablePartyName: forOthers ? recoverableParty : null,
+              // Keep a partial share intact when editing; whole-expense
+              // recoverables keep following amount/cashback changes.
+              recoverableShareAmount:
+                  forOthers &&
+                      txn.isForOthers &&
+                      txn.recoverableBaseAmount != null &&
+                      txn.recoverableBaseAmount! <
+                          (txn.amount - txn.cashbackAmount) - 0.009
+                  ? txn.recoverableBaseAmount
+                  : null,
               recoveredAt: txn.recoveredAt,
               notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
               transactionImpactType: transactionImpactType,
@@ -636,6 +646,22 @@ class _TransactionDetailScreenState
         context,
       ).showSnackBar(SnackBar(content: Text('Unable to update: $e')));
     }
+  }
+
+  /// Whole expense net of cashback, unless the transaction was saved with a
+  /// partial share (others owe only part of it), which is preserved on edit.
+  double _effectiveRecoverableBase(
+    Transaction txn,
+    double amount,
+    double cashback,
+  ) {
+    final whole = (amount - cashback).clamp(0, amount).toDouble();
+    final saved = txn.recoverableBaseAmount;
+    final wasPartial =
+        txn.isForOthers &&
+        saved != null &&
+        saved < (txn.amount - txn.cashbackAmount) - 0.009;
+    return wasPartial ? saved.clamp(0, whole).toDouble() : whole;
   }
 
   DateTime _dateOnly(DateTime value) =>

@@ -15,7 +15,6 @@ import androidx.core.content.ContextCompat
 object BackgroundNotificationHelper {
     private const val DETECTED_CHANNEL_ID = "finarc_detected_txn"
     private const val DETECTED_CHANNEL_NAME = "Detected Transactions"
-    private const val EXTRA_ROUTE = "finarc_route"
     private const val FALLBACK_ROUTE = "/pending"
     private const val FALLBACK_NOTIFICATION_ID = 46021
 
@@ -73,7 +72,7 @@ object BackgroundNotificationHelper {
     private fun createRoutePendingIntent(context: Context, route: String): PendingIntent {
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_ROUTE, route)
+            RouteSigner.attach(context, this, route)
         }
         return PendingIntent.getActivity(
             context,

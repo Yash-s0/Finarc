@@ -173,8 +173,9 @@ class AnalyticsService {
     final incomes = rangeTxns
         .where(
           (t) =>
-              t.type == TransactionType.income ||
-              t.type == TransactionType.refund,
+              (t.type == TransactionType.income ||
+                  t.type == TransactionType.refund) &&
+              !_isReimbursement(t),
         )
         .toList(growable: false);
     final expenses = rangeTxns.where(_isLifestyleSpend).toList(growable: false);
@@ -477,6 +478,14 @@ class AnalyticsService {
         })
         .toList(growable: false);
   }
+
+  /// Money coming back from someone else (recoveries, split settlements).
+  /// The original outlay is already netted out of lifestyle spend via the
+  /// recoverable/personal share, so counting the repayment as income too would
+  /// count the same money twice.
+  bool _isReimbursement(Transaction t) =>
+      t.detectedSourceType == 'manualRecovery' ||
+      t.transactionImpactType == 'splitSettlementReceived';
 
   bool _isLifestyleSpend(Transaction t) {
     if (t.type == TransactionType.transfer ||

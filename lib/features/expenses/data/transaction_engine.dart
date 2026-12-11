@@ -18,6 +18,7 @@ class AddTransactionInput {
     this.cashbackAmount = 0,
     this.isForOthers = false,
     this.recoverableAmount,
+    this.recoverableShareAmount,
     this.recoveredAmount,
     this.recoverablePartyName,
     this.recoverablePartyNotes,
@@ -47,6 +48,10 @@ class AddTransactionInput {
   final double cashbackAmount;
   final bool isForOthers;
   final double? recoverableAmount;
+
+  /// Optional explicit amount others owe for a plain expense (partial share).
+  /// When null the whole expense net of cashback is recoverable.
+  final double? recoverableShareAmount;
   final double? recoveredAmount;
   final String? recoverablePartyName;
   final String? recoverablePartyNotes;
@@ -417,9 +422,14 @@ class TransactionEngine {
         input.recoverableAmount != null) {
       return input.recoverableAmount!.clamp(0, input.amount).toDouble();
     }
-    return (input.amount - input.cashbackAmount)
+    final wholeNetOfCashback = (input.amount - input.cashbackAmount)
         .clamp(0, input.amount)
         .toDouble();
+    final share = input.recoverableShareAmount;
+    if (share != null) {
+      return share.clamp(0, wholeNetOfCashback).toDouble();
+    }
+    return wholeNetOfCashback;
   }
 
   double _resolveRecoveredAmount(

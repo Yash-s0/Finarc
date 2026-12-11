@@ -353,13 +353,15 @@ class ReminderService {
     if (actionable <= 0.009) return null;
 
     final byPerson = <String, double>{};
+    final displayNames = <String, String>{};
     for (final item in [
       ...recoverables.cardBilledItems,
       ...recoverables.bankUpiItems,
       ...recoverables.cashItems,
     ]) {
-      byPerson[item.partyName] =
-          (byPerson[item.partyName] ?? 0) + item.openAmount;
+      final key = RecoverablesService.partyKey(item.partyName);
+      byPerson[key] = (byPerson[key] ?? 0) + item.openAmount;
+      displayNames.putIfAbsent(key, () => item.partyName);
     }
 
     String personHint = '';
@@ -367,7 +369,8 @@ class ReminderService {
       final top = byPerson.entries.toList(growable: false)
         ..sort((a, b) => b.value.compareTo(a.value));
       final leader = top.first;
-      personHint = ' Top: ${leader.key} ${inr(leader.value)}.';
+      personHint =
+          ' Top: ${displayNames[leader.key] ?? leader.key} ${inr(leader.value)}.';
     }
 
     return 'Actionable recoverable ${inr(actionable)}.$personHint';

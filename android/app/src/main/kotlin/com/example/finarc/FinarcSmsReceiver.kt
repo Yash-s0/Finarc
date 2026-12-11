@@ -70,7 +70,7 @@ class FinarcSmsReceiver : BroadcastReceiver() {
                 )
             }
             persistDiagnostics(appContext, receivedAt, sender, null)
-            Log.d("FinarcSmsReceiver", "SMS_RECEIVED sender=$sender bodyLen=${body.length}")
+            Log.d("FinarcSmsReceiver", "SMS_RECEIVED bodyLen=${body.length}")
         } catch (t: Throwable) {
             persistDiagnostics(appContext, System.currentTimeMillis(), null, t.message ?: t.javaClass.simpleName)
             Log.e("FinarcSmsReceiver", "Failed to process SMS broadcast", t)

@@ -32,7 +32,7 @@ class FinarcReminderReceiver : BroadcastReceiver() {
 
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_ROUTE, route)
+            RouteSigner.attach(context, this, route)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
@@ -47,6 +47,7 @@ class FinarcReminderReceiver : BroadcastReceiver() {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
+            .hideDetailsOnLockScreen(context, REMINDER_CHANNEL_ID)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .build()

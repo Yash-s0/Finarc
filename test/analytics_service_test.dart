@@ -423,6 +423,44 @@ void main() {
     },
   );
 
+  test('recoveries and split settlements are not counted as income', () async {
+    await db
+        .into(db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            type: TransactionType.income,
+            amount: 700,
+            title: 'Recovery from Rahul',
+            category: 'Recovery',
+            transactionDate: DateTime(2026, 5, 18),
+            paymentSourceType: PaymentSourceType.bank,
+            paymentSourceId: bankId,
+            detectedSourceType: const Value('manualRecovery'),
+          ),
+        );
+    await db
+        .into(db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            type: TransactionType.income,
+            amount: 300,
+            title: 'Split settlement received',
+            category: 'Split Settlement',
+            transactionDate: DateTime(2026, 5, 19),
+            paymentSourceType: PaymentSourceType.bank,
+            paymentSourceId: bankId,
+            transactionImpactType: const Value('splitSettlementReceived'),
+          ),
+        );
+
+    final snapshot = await service.buildSnapshot(
+      period: AnalyticsPeriod.thisMonth,
+      now: DateTime(2026, 5, 25),
+    );
+
+    expect(snapshot.income.totalIncome, closeTo(50000, 0.001));
+  });
+
   test('card utilization and billed calculations are correct', () async {
     final snapshot = await service.buildSnapshot(
       period: AnalyticsPeriod.thisMonth,

@@ -223,8 +223,18 @@ Future<void> _pickAndImportBackup(BuildContext context, WidgetRef ref) async {
   final selectedPath = await _askImportPath(context);
   if (selectedPath == null || !context.mounted) return;
   String? jsonText;
-  if (await File(selectedPath).exists()) {
-    jsonText = await File(selectedPath).readAsString();
+  final backupFile = File(selectedPath);
+  if (await backupFile.exists()) {
+    // Guard against pasting a path to a huge file and exhausting memory.
+    const maxBackupBytes = 64 * 1024 * 1024;
+    if (await backupFile.length() > maxBackupBytes) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Backup file is too large to import.')),
+      );
+      return;
+    }
+    jsonText = await backupFile.readAsString();
   }
   if (!context.mounted) return;
   if (jsonText == null || jsonText.trim().isEmpty) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import 'glass.dart';
+
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 
@@ -86,9 +87,7 @@ class _FinarcSecondaryButtonState extends State<FinarcSecondaryButton> {
                 vertical: AppSpacing.sm,
               ),
               backgroundColor: _pressed
-                  ? (isDark
-                        ? AppColors.darkSurfaceHigh
-                        : AppColors.lightSurfaceHigh)
+                  ? (Glass.inset(isDark ? Brightness.dark : Brightness.light))
                   : null,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.md),

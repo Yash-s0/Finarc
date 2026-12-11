@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../app_database.dart';
 import 'backup_models.dart';
 
@@ -330,15 +332,28 @@ class BackupService {
 
   static String _toCsv(List<String> headers, Iterable<List<Object?>> rows) {
     final lines = <String>[];
-    lines.add(headers.map(_csvCell).join(','));
+    lines.add(headers.map(csvCell).join(','));
     for (final row in rows) {
-      lines.add(row.map(_csvCell).join(','));
+      lines.add(row.map(csvCell).join(','));
     }
     return lines.join('\n');
   }
 
-  static String _csvCell(Object? value) {
-    final text = value == null ? '' : '$value';
+  static final RegExp _plainNumber = RegExp(r'^[+-]?\d+(\.\d+)?$');
+
+  /// Escapes one CSV cell. Free-text strings that a spreadsheet could
+  /// interpret as a formula (leading `=`, `+`, `-`, `@`, tab or CR) are
+  /// prefixed with an apostrophe to defuse CSV/formula injection; real
+  /// numbers and plain numeric strings are left untouched.
+  @visibleForTesting
+  static String csvCell(Object? value) {
+    var text = value == null ? '' : '$value';
+    if (value is String && text.isNotEmpty && !_plainNumber.hasMatch(text)) {
+      const dangerous = {'=', '+', '-', '@', '\t', '\r'};
+      if (dangerous.contains(text[0])) {
+        text = "'$text";
+      }
+    }
     final escaped = text.replaceAll('"', '""');
     final needsQuotes =
         escaped.contains(',') ||

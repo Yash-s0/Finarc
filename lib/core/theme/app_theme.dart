@@ -70,7 +70,9 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         margin: EdgeInsets.zero,
-        color: isDark ? AppColors.darkSurfaceHigh : AppColors.lightSurface,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.7),
         elevation: 0,
         shape: RoundedRectangleBorder(
           side: BorderSide(
@@ -82,7 +84,9 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurfaceHigh,
+        fillColor: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.65),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
@@ -125,6 +129,28 @@ class AppTheme {
           fontSize: 11,
           fontWeight: FontWeight.w500,
           color: isDark ? AppColors.darkError : AppColors.lightError,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? scheme.primary
+                : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? scheme.onPrimary
+                : scheme.onSurface.withValues(alpha: 0.75),
+          ),
+          side: WidgetStatePropertyAll(
+            BorderSide(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.14)
+                  : AppColors.lightBorder,
+            ),
+          ),
+          textStyle: WidgetStatePropertyAll(textTheme.labelLarge),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -175,11 +201,11 @@ class AppTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: isDark
-            ? AppColors.darkSurfaceHigh
-            : AppColors.lightSurface,
+            ? const Color(0xF2111729)
+            : const Color(0xF2FFFFFF),
         modalBackgroundColor: isDark
-            ? AppColors.darkSurfaceHigh
-            : AppColors.lightSurface,
+            ? const Color(0xF2111729)
+            : const Color(0xF2FFFFFF),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadius.xl),
@@ -190,15 +216,18 @@ class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: isDark
-            ? AppColors.darkSurface
-            : AppColors.lightSurface,
+            ? const Color(0xF2111729)
+            : const Color(0xF5FFFFFF),
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
           side: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.14)
+                : Colors.white.withValues(alpha: 0.9),
           ),
         ),
-        elevation: isDark ? 0 : 4,
+        elevation: isDark ? 0 : 6,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark
@@ -213,9 +242,8 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark
-            ? AppColors.darkSurfaceLow
-            : AppColors.lightSurface,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 64,
         indicatorColor: isDark

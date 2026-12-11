@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 
@@ -54,7 +56,7 @@ class FinarcStatusBadge extends StatelessWidget {
         isDark ? AppColors.darkAccent : AppColors.lightAccent,
       ),
       FinarcStatusTone.neutral => (
-        isDark ? AppColors.darkSurfaceLow : AppColors.lightSurfaceHigh,
+        Glass.inset(isDark ? Brightness.dark : Brightness.light),
         isDark ? AppColors.darkBorder : AppColors.lightBorder,
         Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.78),
       ),

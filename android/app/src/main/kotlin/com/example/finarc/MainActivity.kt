@@ -221,7 +221,9 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun enqueueRouteFromIntent(intent: Intent?) {
-        val route = intent?.getStringExtra(EXTRA_ROUTE)
+        // Only routes signed by Finarc's own notifications are honoured; the
+        // activity is exported so foreign intents must not drive navigation.
+        val route = RouteSigner.extractVerified(this, intent)
         if (!route.isNullOrBlank()) {
             launchRouteQueue.addLast(route)
         }
@@ -326,6 +328,7 @@ class MainActivity : FlutterActivity() {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
+            .hideDetailsOnLockScreen(this, DETECTED_CHANNEL_ID)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(createRoutePendingIntent(route, route.hashCode()))
 
@@ -373,6 +376,7 @@ class MainActivity : FlutterActivity() {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
+            .hideDetailsOnLockScreen(this, REMINDER_CHANNEL_ID)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(createRoutePendingIntent(route, route.hashCode()))
             .build()
@@ -398,6 +402,7 @@ class MainActivity : FlutterActivity() {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
+            .hideDetailsOnLockScreen(this, channelId)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(createRoutePendingIntent(route, "$route:$channelType".hashCode()))
             .build()
@@ -495,7 +500,7 @@ class MainActivity : FlutterActivity() {
     private fun createRoutePendingIntent(route: String, requestCode: Int): PendingIntent {
         val launchIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_ROUTE, route)
+            RouteSigner.attach(this@MainActivity, this, route)
         }
         return PendingIntent.getActivity(
             this,

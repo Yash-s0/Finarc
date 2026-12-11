@@ -227,6 +227,63 @@ void main() {
     expect(saved.recoverableAmount, 1000);
   });
 
+  testWidgets('Their share saves a partial recoverable', (tester) async {
+    final db = await createDb(cashWallets: 1);
+    addTearDown(() async => db.close());
+
+    await tester.pumpWidget(wrap(db, const AddExpenseScreen()));
+    await tester.pumpAndSettle();
+
+    await enterAmount(tester, '1000');
+    await scrollTo(tester, find.text('For others?'));
+    await tester.enterText(
+      find.byKey(const Key('expense-for-others-person')),
+      'Riya',
+    );
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.byKey(const Key('expense-their-share')));
+    await tester.enterText(find.byKey(const Key('expense-their-share')), '400');
+    await tester.pumpAndSettle();
+    expect(find.text('Riya owes you'), findsOneWidget);
+    await scrollTo(tester, find.text('Save Expense'));
+    await tester.tap(find.text('Save Expense'));
+    await tester.pumpAndSettle();
+
+    final saved = await latestTransaction(db);
+    expect(saved, isNotNull);
+    expect(saved!.amount, 1000);
+    expect(saved.isForOthers, true);
+    expect(saved.recoverableBaseAmount, 400);
+    expect(saved.recoverableAmount, 400);
+  });
+
+  testWidgets('Their share above the amount is rejected', (tester) async {
+    final db = await createDb(cashWallets: 1);
+    addTearDown(() async => db.close());
+
+    await tester.pumpWidget(wrap(db, const AddExpenseScreen()));
+    await tester.pumpAndSettle();
+
+    await enterAmount(tester, '1000');
+    await scrollTo(tester, find.text('For others?'));
+    await tester.enterText(
+      find.byKey(const Key('expense-for-others-person')),
+      'Riya',
+    );
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.byKey(const Key('expense-their-share')));
+    await tester.enterText(
+      find.byKey(const Key('expense-their-share')),
+      '1500',
+    );
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Save Expense'));
+    await tester.tap(find.text('Save Expense'));
+    await tester.pumpAndSettle();
+
+    expect(await latestTransaction(db), isNull);
+  });
+
   testWidgets('Clearing For Others removes recoverable metadata', (
     tester,
   ) async {

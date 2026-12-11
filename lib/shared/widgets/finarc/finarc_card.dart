@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
+import 'glass.dart';
 
 class FinarcCard extends StatefulWidget {
   const FinarcCard({
@@ -60,22 +59,20 @@ class _FinarcCardState extends State<FinarcCard>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.of(context).brightness;
+    // Default to a frosted-glass fill; callers can still override the fill
+    // with an explicit colour or gradient (hero cards, status tints).
+    final usesGlassFill =
+        widget.backgroundColor == null && widget.gradient == null;
     final decoration = BoxDecoration(
-      color: widget.backgroundColor ?? Theme.of(context).cardTheme.color,
-      gradient: widget.gradient,
+      color: widget.backgroundColor,
+      gradient: usesGlassFill ? Glass.fill(brightness) : widget.gradient,
       borderRadius: BorderRadius.circular(widget.radius),
       border: Border.all(
-        color:
-            widget.borderColor ??
-            (isDark
-                ? AppColors.darkBorder.withValues(alpha: 0.8)
-                : AppColors.lightBorder),
+        color: widget.borderColor ?? Glass.border(brightness),
         width: 0.9,
       ),
-      boxShadow: widget.useShadow
-          ? (isDark ? AppShadows.card : AppShadows.cardLight)
-          : null,
+      boxShadow: widget.useShadow ? Glass.shadow(brightness) : null,
     );
     final card = DecoratedBox(
       decoration: decoration,

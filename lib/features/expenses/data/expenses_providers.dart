@@ -47,17 +47,22 @@ final recoverablePartySuggestionsProvider = FutureProvider<List<String>>((
 ) async {
   await ref.watch(seedProvider.future);
   final db = ref.read(appDatabaseProvider);
-  final txnNames = (await db.select(db.transactions).get())
-      .map((t) => t.recoverablePartyName?.trim())
-      .whereType<String>()
-      .where((name) => name.isNotEmpty)
-      .toSet();
-  final pendingNames = (await db.select(db.pendingTransactions).get())
-      .map((t) => t.recoverablePartyName?.trim())
-      .whereType<String>()
-      .where((name) => name.isNotEmpty)
-      .toSet();
-  final names = {...txnNames, ...pendingNames}.toList(growable: false)
+  final rawNames = [
+    ...(await db.select(db.transactions).get()).map(
+      (t) => t.recoverablePartyName,
+    ),
+    ...(await db.select(db.pendingTransactions).get()).map(
+      (t) => t.recoverablePartyName,
+    ),
+  ];
+  // De-duplicate case/whitespace variants so the same person is suggested once.
+  final byKey = <String, String>{};
+  for (final raw in rawNames) {
+    final name = raw?.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (name == null || name.isEmpty) continue;
+    byKey.putIfAbsent(name.toLowerCase(), () => name);
+  }
+  final names = byKey.values.toList(growable: false)
     ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   return names;
 });

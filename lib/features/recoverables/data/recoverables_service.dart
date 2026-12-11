@@ -319,7 +319,11 @@ class RecoverablesService {
   Future<RecoverablePartyGroup?> getPartyGroup(String partyName) async {
     final data = await _loadRecoverableData();
     final items = data.items
-        .where((item) => item.partyName == partyName && !item.isRecovered)
+        .where(
+          (item) =>
+              partyKey(item.partyName) == partyKey(partyName) &&
+              !item.isRecovered,
+        )
         .toList(growable: false);
     if (items.isEmpty) return null;
     return _buildGroup(partyName, items);
@@ -340,7 +344,11 @@ class RecoverablesService {
     final data = await _loadRecoverableData();
     final candidates =
         data.items
-            .where((item) => item.partyName == partyName && !item.isRecovered)
+            .where(
+              (item) =>
+                  partyKey(item.partyName) == partyKey(partyName) &&
+                  !item.isRecovered,
+            )
             .where((item) => item.isActionable)
             .toList(growable: false)
           ..sort(_recoveryPriorityCompare);
@@ -501,8 +509,15 @@ class RecoverablesService {
     return _engine.markRecovered(transactionId);
   }
 
+  /// Canonical comparison key for a person's name (case/whitespace-insensitive).
+  static String partyKey(String name) =>
+      name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+
   String _partyName(Transaction txn) {
-    final raw = txn.recoverablePartyName?.trim();
+    final raw = txn.recoverablePartyName?.trim().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
     if (raw != null && raw.isNotEmpty) return raw;
     return 'Unassigned';
   }
@@ -510,13 +525,19 @@ class RecoverablesService {
   List<RecoverablePartyGroup> _buildGroups(
     List<RecoverableTransactionItem> openItems,
   ) {
+    // Group by a normalized key so "Rahul", "rahul" and " Rahul  " are the same
+    // person; otherwise totals split across spellings and recoveries miss rows.
     final grouped = <String, List<RecoverableTransactionItem>>{};
     for (final item in openItems) {
-      grouped.putIfAbsent(item.partyName, () => []).add(item);
+      grouped.putIfAbsent(partyKey(item.partyName), () => []).add(item);
     }
     final groups =
-        grouped.entries
-            .map((entry) => _buildGroup(entry.key, entry.value))
+        grouped.values
+            .map((items) {
+              final sorted = [...items]..sort(_sortNewestFirst);
+              // Display the spelling used on the most recent transaction.
+              return _buildGroup(sorted.first.partyName, sorted);
+            })
             .toList(growable: false)
           ..sort((a, b) {
             final remainingCompare = b.remainingTotal.compareTo(

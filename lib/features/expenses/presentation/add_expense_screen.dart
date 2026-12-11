@@ -67,6 +67,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   final _category = TextEditingController(text: 'General');
   final _cashback = TextEditingController(text: '0');
   final _recoverableParty = TextEditingController();
+  final _theirShare = TextEditingController();
   final _notes = TextEditingController();
   final _dateController = TextEditingController();
 
@@ -90,6 +91,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     _category.dispose();
     _cashback.dispose();
     _recoverableParty.dispose();
+    _theirShare.dispose();
     _notes.dispose();
     _dateController.dispose();
     super.dispose();
@@ -116,8 +118,11 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               : 0.0;
           final forOthers = recoverableParty.isNotEmpty;
           final recoverable = forOthers
-              ? (amount - cashback).clamp(0, amount).toDouble()
+              ? _recoverableBase(amount, cashback)
               : 0.0;
+          final myCost = (amount - cashback - recoverable)
+              .clamp(0, double.infinity)
+              .toDouble();
           final sourceConfig = sourceConfigForMode(
             sources,
             _resolvedPaymentMode,
@@ -290,28 +295,56 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       FinarcCard(
-                        child: FinarcTextField(
-                          controller: _dateController,
-                          label: 'Transaction date',
-                          readOnly: true,
-                          suffixIcon: const Icon(Icons.calendar_month_outlined),
-                          onTap: () async {
-                            final picked = await showDatePicker(
-                              context: context,
-                              initialDate: _date,
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime(2100),
-                            );
-                            if (picked != null) {
-                              setState(() {
-                                _date = mergeDateWithExistingTime(
-                                  pickedDate: picked,
-                                  existing: _date,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FinarcTextField(
+                              controller: _dateController,
+                              label: 'Transaction date',
+                              readOnly: true,
+                              suffixIcon: const Icon(
+                                Icons.calendar_month_outlined,
+                              ),
+                              onTap: () async {
+                                final picked = await showDatePicker(
+                                  context: context,
+                                  initialDate: _date,
+                                  firstDate: DateTime(2020),
+                                  lastDate: DateTime(2100),
                                 );
-                                _dateController.text = _dateText(_date);
-                              });
-                            }
-                          },
+                                if (picked != null) {
+                                  setState(() {
+                                    _date = mergeDateWithExistingTime(
+                                      pickedDate: picked,
+                                      existing: _date,
+                                    );
+                                    _dateController.text = _dateText(_date);
+                                  });
+                                }
+                              },
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Wrap(
+                              spacing: AppSpacing.xs,
+                              children: [
+                                FinarcActionChip(
+                                  label: 'Today',
+                                  selected: _isSameDay(_date, DateTime.now()),
+                                  onTap: () => _setQuickDate(0),
+                                ),
+                                FinarcActionChip(
+                                  label: 'Yesterday',
+                                  selected: _isSameDay(
+                                    _date,
+                                    DateTime.now().subtract(
+                                      const Duration(days: 1),
+                                    ),
+                                  ),
+                                  onTap: () => _setQuickDate(1),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                       if (cashbackSupported) ...[
@@ -346,6 +379,36 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                                   return null;
                                 },
                               ),
+                              if (amount > 0) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Wrap(
+                                  spacing: AppSpacing.xs,
+                                  runSpacing: AppSpacing.xs,
+                                  children: [
+                                    for (final pct in const [1, 2, 5, 10])
+                                      FinarcActionChip(
+                                        label: '$pct%',
+                                        selected:
+                                            cashback > 0 &&
+                                            (cashback - amount * pct / 100)
+                                                    .abs() <
+                                                0.005,
+                                        onTap: () => setState(
+                                          () => _cashback.text =
+                                              (amount * pct / 100)
+                                                  .toStringAsFixed(2),
+                                        ),
+                                      ),
+                                    if (cashback > 0)
+                                      FinarcActionChip(
+                                        label: 'Clear',
+                                        onTap: () => setState(
+                                          () => _cashback.text = '0',
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ],
                               if (cashback > 0) ...[
                                 const SizedBox(height: AppSpacing.sm),
                                 DropdownButtonFormField<String>(
@@ -401,29 +464,65 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                           children: [
                             Row(
                               children: [
-                                Expanded(
-                                  flex: 2,
-                                  child: Text(
-                                    'For others?',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(fontWeight: FontWeight.w600),
-                                  ),
-                                ),
+                                const Icon(Icons.group_outlined, size: 20),
                                 const SizedBox(width: AppSpacing.xs),
                                 Expanded(
-                                  flex: 3,
-                                  child: TextFormField(
-                                    key: const Key('expense-for-others-person'),
-                                    controller: _recoverableParty,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Person name',
-                                    ),
-                                    onChanged: (_) => setState(() {}),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'For others?',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                      Text(
+                                        'Paid on someone\'s behalf? Add their name and Finarc tracks what they owe you.',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withValues(alpha: 0.6),
+                                            ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            TextFormField(
+                              key: const Key('expense-for-others-person'),
+                              controller: _recoverableParty,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: InputDecoration(
+                                labelText: 'Person name',
+                                prefixIcon: const Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 18,
+                                ),
+                                suffixIcon: recoverableParty.isEmpty
+                                    ? null
+                                    : IconButton(
+                                        tooltip: 'Clear person',
+                                        icon: const Icon(
+                                          Icons.close_rounded,
+                                          size: 18,
+                                        ),
+                                        onPressed: () => setState(() {
+                                          _recoverableParty.clear();
+                                          _theirShare.clear();
+                                        }),
+                                      ),
+                              ),
+                              onChanged: (_) => setState(() {}),
                             ),
                             if (recoverableSuggestions.hasValue &&
                                 (recoverableSuggestions.valueOrNull ?? [])
@@ -437,7 +536,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                                     .map(
                                       (name) => FinarcActionChip(
                                         label: name,
-                                        selected: recoverableParty == name,
+                                        selected:
+                                            recoverableParty.toLowerCase() ==
+                                            name.toLowerCase(),
                                         onTap: () => setState(
                                           () => _recoverableParty.text = name,
                                         ),
@@ -445,6 +546,72 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                                     )
                                     .toList(),
                               ),
+                            ],
+                            if (forOthers) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              TextFormField(
+                                key: const Key('expense-their-share'),
+                                controller: _theirShare,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                inputFormatters: [StripLeadingZeroFormatter()],
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  labelText: 'Their share (optional)',
+                                  helperText:
+                                      'Leave empty if they owe the full amount',
+                                  prefixText: '₹ ',
+                                ),
+                                validator: (v) {
+                                  final text = v?.trim() ?? '';
+                                  if (text.isEmpty) return null;
+                                  final value = double.tryParse(text);
+                                  if (value == null || value <= 0) {
+                                    return 'Enter an amount above 0';
+                                  }
+                                  final cap = (amount - cashback)
+                                      .clamp(0, double.infinity)
+                                      .toDouble();
+                                  if (amount > 0 && value > cap + 0.005) {
+                                    return 'Cannot exceed ${inr(cap)}';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              if (amount > 0) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Wrap(
+                                  spacing: AppSpacing.xs,
+                                  runSpacing: AppSpacing.xs,
+                                  children: [
+                                    FinarcActionChip(
+                                      label: 'Full amount',
+                                      selected: _theirShare.text.trim().isEmpty,
+                                      onTap: () => setState(_theirShare.clear),
+                                    ),
+                                    FinarcActionChip(
+                                      label: 'Half',
+                                      selected:
+                                          _theirShare.text.trim().isNotEmpty &&
+                                          ((double.tryParse(
+                                                            _theirShare.text
+                                                                .trim(),
+                                                          ) ??
+                                                          -1) -
+                                                      (amount - cashback) / 2)
+                                                  .abs() <
+                                              0.005,
+                                      onTap: () => setState(
+                                        () => _theirShare.text =
+                                            ((amount - cashback) / 2)
+                                                .toStringAsFixed(2),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ],
                         ),
@@ -460,28 +627,29 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       FinarcCard(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
-                        child: Row(
+                        key: const Key('expense-summary'),
+                        child: Column(
                           children: [
-                            const CircleAvatar(
-                              radius: 14,
-                              backgroundColor: AppColors.darkPrimarySoft,
-                              child: Icon(
-                                Icons.receipt_long_outlined,
-                                size: 14,
+                            _summaryRow(context, 'Total paid', inr(amount)),
+                            if (cashback > 0)
+                              _summaryRow(
+                                context,
+                                'Cashback',
+                                '− ${inr(cashback)}',
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Text(
-                                forOthers
-                                    ? 'Recoverable: ${inr(recoverable)} from $recoverableParty'
-                                    : 'Preview amount: ${inr(amount)}',
-                                style: Theme.of(context).textTheme.bodySmall,
+                            if (forOthers)
+                              _summaryRow(
+                                context,
+                                '$recoverableParty owes you',
+                                inr(recoverable),
+                                color: AppColors.darkAccent,
                               ),
+                            const Divider(height: AppSpacing.md),
+                            _summaryRow(
+                              context,
+                              forOthers ? 'Your cost' : 'Net cost',
+                              inr(forOthers ? myCost : (amount - cashback)),
+                              bold: true,
                             ),
                           ],
                         ),
@@ -515,6 +683,48 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
         ),
       ),
     );
+  }
+
+  Widget _summaryRow(
+    BuildContext context,
+    String label,
+    String value, {
+    bool bold = false,
+    Color? color,
+  }) {
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+      color: color,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text(value, style: style),
+        ],
+      ),
+    );
+  }
+
+  /// What others owe for this expense: the explicit share when entered,
+  /// otherwise the whole amount net of cashback.
+  double _recoverableBase(double amount, double cashback) {
+    final cap = (amount - cashback).clamp(0, amount).toDouble();
+    final raw = double.tryParse(_theirShare.text.trim());
+    if (raw == null) return cap;
+    return raw.clamp(0, cap).toDouble();
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  void _setQuickDate(int daysAgo) {
+    final target = DateTime.now().subtract(Duration(days: daysAgo));
+    setState(() {
+      _date = mergeDateWithExistingTime(pickedDate: target, existing: _date);
+      _dateController.text = _dateText(_date);
+    });
   }
 
   String _dateText(DateTime dt) {
@@ -560,8 +770,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     final recoverableParty = _recoverableParty.text.trim();
     final forOthers = recoverableParty.isNotEmpty;
     final recoverableBase = forOthers
-        ? (amount - cashback).clamp(0, amount).toDouble()
+        ? _recoverableBase(amount, cashback)
         : 0.0;
+    final explicitShare = forOthers && _theirShare.text.trim().isNotEmpty;
     const recovered = 0.0;
     if (cashback > amount) {
       if (!mounted) return;
@@ -634,6 +845,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                         .clamp(0, recoverableBase)
                         .toDouble()
                   : null,
+              recoverableShareAmount: explicitShare ? recoverableBase : null,
               recoveredAmount: recovered,
               recoverablePartyName: forOthers ? recoverableParty : null,
               transactionImpactType: transactionImpactType,

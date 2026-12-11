@@ -65,10 +65,7 @@ void main() {
       expect(find.text('Open Debug Logs'), findsNothing);
       expect(find.text('Open Release Checklist'), findsNothing);
       expect(find.text('Notification Testing'), findsNothing);
-      expect(
-        find.text('ArcNest Labs'),
-        findsOneWidget,
-      );
+      expect(find.text('ArcNest Labs'), findsOneWidget);
     },
   );
 
