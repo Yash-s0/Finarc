@@ -87,6 +87,177 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openForOthers(WidgetTester tester) async {
+    final toggle = find.byKey(const Key('expense-for-others-toggle'));
+    await scrollTo(tester, toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> insertExpense(
+    AppDatabase db, {
+    required String title,
+    required double amount,
+    required DateTime date,
+    String type = 'upi',
+    String category = 'Food',
+    String? party,
+  }) {
+    return db
+        .into(db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            type: type,
+            amount: amount,
+            title: title,
+            category: category,
+            transactionDate: date,
+            paymentSourceType: type,
+            paymentSourceId: 1,
+            isForOthers: drift.Value(party != null),
+            recoverablePartyName: drift.Value(party),
+          ),
+        );
+  }
+
+  testWidgets('For others is collapsed until switched on', (tester) async {
+    final db = await createDb(cashWallets: 1);
+    addTearDown(() async => db.close());
+
+    await tester.pumpWidget(wrap(db, const AddExpenseScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('expense-for-others-person')), findsNothing);
+    await openForOthers(tester);
+    expect(find.byKey(const Key('expense-for-others-person')), findsOneWidget);
+  });
+
+  testWidgets('Recent chips show the 2 latest distinct expenses and fill '
+      'the form', (tester) async {
+    final db = await createDb(cashWallets: 1, banks: 1, cards: 1);
+    addTearDown(() async => db.close());
+    final now = DateTime.now();
+    await insertExpense(
+      db,
+      title: 'Old Cafe',
+      amount: 90,
+      date: now.subtract(const Duration(days: 3)),
+    );
+    await insertExpense(
+      db,
+      title: 'Swiggy',
+      amount: 450,
+      date: now.subtract(const Duration(days: 2)),
+    );
+    await insertExpense(
+      db,
+      title: 'Chai Point',
+      amount: 120,
+      date: now.subtract(const Duration(days: 1)),
+    );
+    await insertExpense(
+      db,
+      title: 'Chai Point',
+      amount: 80,
+      date: now.subtract(const Duration(hours: 2)),
+      category: 'Snacks',
+    );
+
+    await tester.pumpWidget(wrap(db, const AddExpenseScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Chai Point ·'), findsOneWidget);
+    expect(find.textContaining('Swiggy ·'), findsOneWidget);
+    expect(find.textContaining('Old Cafe'), findsNothing);
+
+    await tester.tap(find.textContaining('Chai Point ·'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Save Expense'));
+    await tester.tap(find.text('Save Expense'));
+    await tester.pumpAndSettle();
+
+    final saved = await latestTransaction(db);
+    expect(saved!.title, 'Chai Point');
+    expect(saved.amount, 80);
+    expect(saved.category, 'Snacks');
+    expect(saved.paymentSourceType, 'upi');
+  });
+
+  testWidgets('Opening for someone shows the 2 most recent people', (
+    tester,
+  ) async {
+    final db = await createDb(cashWallets: 1);
+    addTearDown(() async => db.close());
+    final now = DateTime.now();
+    await insertExpense(
+      db,
+      title: 'Lunch',
+      amount: 300,
+      date: now.subtract(const Duration(days: 5)),
+      party: 'Aman',
+    );
+    await insertExpense(
+      db,
+      title: 'Movie',
+      amount: 500,
+      date: now.subtract(const Duration(days: 2)),
+      party: 'Zoya',
+    );
+    await insertExpense(
+      db,
+      title: 'Cab',
+      amount: 200,
+      date: now.subtract(const Duration(days: 1)),
+      party: 'Riya',
+    );
+
+    await tester.pumpWidget(
+      wrap(db, const AddExpenseScreen(startForOthers: true)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('expense-recent-person-Riya')), findsOneWidget);
+    expect(find.byKey(const Key('expense-recent-person-Zoya')), findsOneWidget);
+    expect(find.byKey(const Key('expense-recent-person-Aman')), findsNothing);
+
+    await enterAmount(tester, '600');
+    await tester.tap(find.byKey(const Key('expense-recent-person-Riya')));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Save Expense'));
+    await tester.tap(find.text('Save Expense'));
+    await tester.pumpAndSettle();
+
+    final saved = await latestTransaction(db);
+    expect(saved!.isForOthers, true);
+    expect(saved.recoverablePartyName, 'Riya');
+    expect(saved.recoverableAmount, 600);
+  });
+
+  testWidgets('Switching for others off drops the person', (tester) async {
+    final db = await createDb(cashWallets: 1);
+    addTearDown(() async => db.close());
+
+    await tester.pumpWidget(wrap(db, const AddExpenseScreen()));
+    await tester.pumpAndSettle();
+
+    await enterAmount(tester, '700');
+    await openForOthers(tester);
+    await tester.enterText(
+      find.byKey(const Key('expense-for-others-person')),
+      'Aman',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('expense-for-others-toggle')));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Save Expense'));
+    await tester.tap(find.text('Save Expense'));
+    await tester.pumpAndSettle();
+
+    final saved = await latestTransaction(db);
+    expect(saved!.isForOthers, false);
+    expect(saved.recoverablePartyName, isNull);
+  });
+
   testWidgets(
     'Add Expense renders square payment mode options without wallet',
     (tester) async {
@@ -213,7 +384,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await enterAmount(tester, '1000');
-    await scrollTo(tester, find.text('For others?'));
+    await openForOthers(tester);
     final personInput = find.byKey(const Key('expense-for-others-person'));
     await tester.enterText(personInput, 'Riya');
     await tester.pumpAndSettle();
@@ -235,7 +406,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await enterAmount(tester, '1000');
-    await scrollTo(tester, find.text('For others?'));
+    await openForOthers(tester);
     await tester.enterText(
       find.byKey(const Key('expense-for-others-person')),
       'Riya',
@@ -244,6 +415,7 @@ void main() {
     await scrollTo(tester, find.byKey(const Key('expense-their-share')));
     await tester.enterText(find.byKey(const Key('expense-their-share')), '400');
     await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Riya owes you'));
     expect(find.text('Riya owes you'), findsOneWidget);
     await scrollTo(tester, find.text('Save Expense'));
     await tester.tap(find.text('Save Expense'));
@@ -265,7 +437,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await enterAmount(tester, '1000');
-    await scrollTo(tester, find.text('For others?'));
+    await openForOthers(tester);
     await tester.enterText(
       find.byKey(const Key('expense-for-others-person')),
       'Riya',
@@ -294,7 +466,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await enterAmount(tester, '900');
-    await scrollTo(tester, find.text('For others?'));
+    await openForOthers(tester);
     final personField = find.byKey(const Key('expense-for-others-person'));
     await tester.enterText(personField, 'Aman');
     await tester.pumpAndSettle();

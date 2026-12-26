@@ -348,24 +348,18 @@ class _TrendPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: border),
       ),
-      child: Row(
+      // Icon sits beside the label so the amount gets the full tile width;
+      // FittedBox only kicks in for very large values instead of truncating.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            height: 28,
-            width: 28,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(icon, color: color, size: 15),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
+          Row(
+            children: [
+              Icon(icon, color: color, size: 14),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -374,16 +368,20 @@ class _TrendPill extends StatelessWidget {
                     letterSpacing: 0,
                   ),
                 ),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: isDark ? Colors.white : AppColors.lightText,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: isDark ? Colors.white : AppColors.lightText,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -864,9 +862,7 @@ class _MonthlySpendTrendPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final linePaint = Paint()
-      ..shader = LinearGradient(
-        colors: [spendColor, accentColor],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, chartHeight))
+      ..color = spendColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.25
       ..strokeCap = StrokeCap.round

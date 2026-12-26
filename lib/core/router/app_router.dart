@@ -198,7 +198,12 @@ final appRouter = GoRouter(
         );
       },
     ),
-    GoRoute(path: '/expenses/add', builder: (_, _) => const AddExpenseScreen()),
+    GoRoute(
+      path: '/expenses/add',
+      builder: (_, state) => AddExpenseScreen(
+        startForOthers: state.uri.queryParameters['forOthers'] == '1',
+      ),
+    ),
     GoRoute(
       path: '/expenses/transaction/:id',
       builder: (_, state) {

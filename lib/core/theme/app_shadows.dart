@@ -10,24 +10,22 @@ class AppShadows {
   ];
 
   static const fab = [
-    BoxShadow(color: Color(0x1F4A58FF), blurRadius: 8, offset: Offset(0, 3)),
+    BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3)),
   ];
 
   static const heroGlow = [
     BoxShadow(
-      color: Color(0x186366F1),
-      blurRadius: 24,
+      color: Color(0x33000000),
+      blurRadius: 20,
       offset: Offset(0, 8),
-      spreadRadius: 2,
     ),
   ];
 
   static const heroGlowLight = [
     BoxShadow(
-      color: Color(0x0F6366F1),
-      blurRadius: 20,
+      color: Color(0x14000000),
+      blurRadius: 16,
       offset: Offset(0, 6),
-      spreadRadius: 1,
     ),
   ];
 

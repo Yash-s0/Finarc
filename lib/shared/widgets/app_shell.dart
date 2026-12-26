@@ -51,6 +51,10 @@ class _AppShellState extends State<AppShell> {
                 Navigator.pop(context);
                 context.push('/expenses/add');
               }),
+              _actionTile(Icons.group_add_outlined, 'Paid for Someone', () {
+                Navigator.pop(context);
+                context.push('/expenses/add?forOthers=1');
+              }),
               _actionTile(Icons.savings_outlined, 'Add Income', () {
                 Navigator.pop(context);
                 context.push('/income/add');

@@ -28,8 +28,8 @@ class Glass {
 
   /// Hairline highlight border around glass surfaces.
   static Color border(Brightness brightness) => brightness == Brightness.dark
-      ? Colors.white.withValues(alpha: 0.13)
-      : Colors.white.withValues(alpha: 0.9);
+      ? Colors.white.withValues(alpha: 0.08)
+      : Colors.white.withValues(alpha: 0.6);
 
   static List<BoxShadow> shadow(Brightness brightness) =>
       brightness == Brightness.dark
@@ -42,8 +42,8 @@ class Glass {
         ]
       : const [
           BoxShadow(
-            color: Color(0x0F4F46E5),
-            blurRadius: 18,
+            color: Color(0x12101828),
+            blurRadius: 16,
             offset: Offset(0, 6),
           ),
         ];
@@ -119,21 +119,23 @@ class _OrbPainter extends CustomPainter {
 
     final w = size.width;
     final h = size.height;
+    // Very low-opacity tints: enough to lift the background off a flat fill,
+    // not enough to read as a glowing "neon" gradient.
     orb(
       Offset(w * 0.1, h * 0.06),
       w * 0.85,
-      AppColors.glassOrbIndigo.withValues(alpha: dark ? 0.30 : 0.22),
+      AppColors.glassOrbIndigo.withValues(alpha: dark ? 0.10 : 0.07),
     );
     orb(
       Offset(w * 1.0, h * 0.40),
       w * 0.75,
-      AppColors.glassOrbCyan.withValues(alpha: dark ? 0.16 : 0.20),
+      AppColors.glassOrbCyan.withValues(alpha: dark ? 0.07 : 0.06),
     );
     orb(
       Offset(w * 0.1, h * 0.95),
       w * 0.80,
       (dark ? AppColors.glassOrbViolet : AppColors.glassOrbRose).withValues(
-        alpha: dark ? 0.20 : 0.26,
+        alpha: dark ? 0.09 : 0.10,
       ),
     );
   }

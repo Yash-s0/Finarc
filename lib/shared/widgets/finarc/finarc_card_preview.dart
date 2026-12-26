@@ -50,9 +50,6 @@ class FinarcCardPreview extends StatelessWidget {
         : AppColors.lightPrimary.withValues(alpha: 0.25);
     final primaryFg = isDark ? Colors.white : AppColors.lightText;
     final secondaryFg = isDark ? Colors.white70 : AppColors.lightTextMuted;
-    final glowColor = isDark
-        ? AppColors.darkAccent.withValues(alpha: 0.28)
-        : AppColors.lightPrimary.withValues(alpha: 0.12);
     final progressBg = isDark
         ? AppColors.darkSurfaceLow
         : AppColors.lightBorder;
@@ -67,110 +64,92 @@ class FinarcCardPreview extends StatelessWidget {
         colors: gradientColors,
       ),
       borderColor: borderColor,
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            right: -24,
-            top: -20,
-            child: Container(
-              height: 104,
-              width: 104,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [glowColor, Colors.transparent],
-                ),
-              ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      bank,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleSmall?.copyWith(color: primaryFg),
-                    ),
-                  ),
-                  if (dueLabel != null)
-                    FinarcStatusBadge(
-                      label: dueLabel!,
-                      tone: dueTone,
-                      compact: true,
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                nickname,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: secondaryFg),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      maskedNumber,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleMedium?.copyWith(color: secondaryFg),
-                    ),
-                  ),
-                  Text(
-                    _networkLabel(network),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: primaryFg,
-                      fontWeight: FontWeight.w900,
-                      fontStyle: FontStyle.italic,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                outstanding,
-                style: AppTextStyles.amountStyle(
-                  color: primaryFg,
-                  size: 20,
-                  weight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  bank,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(color: primaryFg),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      child: LinearProgressIndicator(
-                        value: utilizationPct,
-                        minHeight: 6,
-                        backgroundColor: progressBg,
-                        valueColor: AlwaysStoppedAnimation(progressFg),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    'Utilized ${(utilizationPct * 100).toStringAsFixed(0)}%',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelMedium?.copyWith(color: secondaryFg),
-                  ),
-                ],
-              ),
-              if (footer != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                footer!,
-              ],
+              if (dueLabel != null)
+                FinarcStatusBadge(
+                  label: dueLabel!,
+                  tone: dueTone,
+                  compact: true,
+                ),
             ],
           ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            nickname,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: secondaryFg),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  maskedNumber,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: secondaryFg),
+                ),
+              ),
+              Text(
+                _networkLabel(network),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: primaryFg,
+                  fontWeight: FontWeight.w900,
+                  fontStyle: FontStyle.italic,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            outstanding,
+            style: AppTextStyles.amountStyle(
+              color: primaryFg,
+              size: 20,
+              weight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: LinearProgressIndicator(
+                    value: utilizationPct,
+                    minHeight: 6,
+                    backgroundColor: progressBg,
+                    valueColor: AlwaysStoppedAnimation(progressFg),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                'Utilized ${(utilizationPct * 100).toStringAsFixed(0)}%',
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: secondaryFg),
+              ),
+            ],
+          ),
+          if (footer != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            footer!,
+          ],
         ],
       ),
     );
