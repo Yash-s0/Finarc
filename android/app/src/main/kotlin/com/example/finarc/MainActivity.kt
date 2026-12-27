@@ -52,9 +52,11 @@ class MainActivity : FlutterActivity() {
     private val ingestionBridge: IngestionPlatformBridge by lazy {
         createIngestionPlatformBridge(this)
     }
+    private var nfcCardScanner: NfcCardScanner? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        nfcCardScanner = NfcCardScanner(this, flutterEngine.dartExecutor.binaryMessenger)
 
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENTS_CHANNEL).setStreamHandler(
             object : EventChannel.StreamHandler {
@@ -196,6 +198,12 @@ class MainActivity : FlutterActivity() {
         }
 
         enqueueRouteFromIntent(intent)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        nfcCardScanner?.dispose()
+        nfcCardScanner = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onNewIntent(intent: Intent) {

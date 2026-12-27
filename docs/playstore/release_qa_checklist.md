@@ -5,7 +5,10 @@
 - [ ] Onboarding completes
 - [ ] Add account flow works
 - [ ] Add card flow works
+- [ ] Tapping a Visa, Mastercard and RuPay card on a real phone fills in the right last 4 digits and card type
+- [ ] Tap prompt handles NFC off, a card moved too soon, and a non-payment tag
 - [ ] Add expense flow works
+- [ ] Save & Add Another keeps the date and payment source
 - [ ] Add income flow works
 - [ ] Card bill flow works
 - [ ] Split flow works

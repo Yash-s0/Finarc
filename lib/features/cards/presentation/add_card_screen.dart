@@ -7,6 +7,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/finarc/finarc_widgets.dart';
 import '../data/card_network_detector.dart';
 import '../data/cards_providers.dart';
+import '../data/nfc_card_service.dart';
+import 'tap_card_sheet.dart';
 
 class AddCardScreen extends ConsumerStatefulWidget {
   const AddCardScreen({super.key, this.editId});
@@ -28,7 +30,10 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   final _limit = TextEditingController();
   final _outstanding = TextEditingController(text: '0');
   String _network = CardNetwork.visa;
-  bool _networkAutoDetected = false;
+
+  /// Where [_network] came from, when the user didn't pick it.
+  String? _networkHint;
+  TappedCard? _tapped;
   bool _didLoadEditValues = false;
   final _bankFocus = FocusNode();
   final _nickFocus = FocusNode();
@@ -133,6 +138,10 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: AppSpacing.md),
+            if (_canTapCard) ...[
+              _tapCardPrompt(context),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             FinarcCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,9 +209,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
                     decoration: InputDecoration(
                       labelText: 'Card type',
                       prefixIcon: const Icon(Icons.credit_card_rounded),
-                      helperText: _networkAutoDetected
-                          ? 'Auto-detected from BIN'
-                          : null,
+                      helperText: _networkHint,
                     ),
                     items: CardNetwork.values
                         .map(
@@ -216,7 +223,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
                       if (value == null) return;
                       setState(() {
                         _network = value;
-                        _networkAutoDetected = false;
+                        _networkHint = null;
                       });
                     },
                   ),
@@ -342,14 +349,64 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       if (detected != null) {
         setState(() {
           _network = detected;
-          _networkAutoDetected = true;
+          _networkHint = 'Auto-detected from BIN';
         });
         return;
       }
     }
-    if (_networkAutoDetected) {
-      setState(() => _networkAutoDetected = false);
+    if (_networkHint != null) {
+      setState(() => _networkHint = null);
     }
+  }
+
+  bool get _canTapCard {
+    if (_isEditing) return false;
+    final status = ref.watch(nfcStatusProvider).valueOrNull;
+    return status != null && status != NfcStatus.unsupported;
+  }
+
+  Widget _tapCardPrompt(BuildContext context) {
+    final tapped = _tapped;
+    final message = tapped == null
+        ? 'Fill in the card number and type by holding a contactless card to '
+              'your phone.'
+        : tapped.isDebit
+        ? 'Read •••• ${tapped.last4}. This looks like a debit card. This page '
+              'is for credit cards; add debit cards as a bank account.'
+        : 'Read •••• ${tapped.last4}. Now add the bank name and bill details '
+              'below.';
+    return FinarcCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(message, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.sm),
+          FinarcSecondaryButton(
+            onPressed: _tapCard,
+            icon: Icons.contactless_outlined,
+            label: tapped == null ? 'Tap Card to Fill' : 'Tap Again',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _tapCard() async {
+    FocusScope.of(context).unfocus();
+    final card = await showTapCardSheet(
+      context,
+      ref.read(nfcCardServiceProvider),
+    );
+    if (card == null || !mounted) return;
+    final network = card.network ?? detectCardNetwork(card.first6);
+    setState(() {
+      _tapped = card;
+      _bin.text = card.first6;
+      _last4.text = card.last4;
+      if (network != null) _network = network;
+      _networkHint = network == null ? null : 'Read from your card';
+    });
+    if (!card.isDebit && _bank.text.trim().isEmpty) _bankFocus.requestFocus();
   }
 
   Widget _field(

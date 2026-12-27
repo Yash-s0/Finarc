@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_mode.dart';
+import '../../core/router/app_routes.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
@@ -43,7 +44,7 @@ class _AppShellState extends State<AppShell> {
               ),
               const SizedBox(height: AppSpacing.xxs),
               Text(
-                'Add a record, review detected items, or paste a missed message.',
+                'Add a record, review detected items, or bring in older ones.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -71,6 +72,10 @@ class _AppShellState extends State<AppShell> {
                   context.push('/pending/paste');
                 },
               ),
+              _actionTile(Icons.history_rounded, 'Import Past SMS', () {
+                Navigator.pop(context);
+                context.push(AppRoutes.smsRecovery);
+              }),
               _actionTile(Icons.credit_card_outlined, 'Add Card', () {
                 Navigator.pop(context);
                 context.push('/cards/add');

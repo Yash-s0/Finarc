@@ -29,6 +29,7 @@ Use final answers only after verifying the exact shipped binary and privacy poli
 - Play release may declare `READ_SMS`/`RECEIVE_SMS` for local transaction SMS recovery and detection.
 - Play-safe release may declare a `NotificationListenerService` for optional, user-enabled local notification detection.
 - SMS and notification detection should be disclosed as local-only and confirmation-based.
+- `NFC` is used only while the user has the Add Card tap prompt open, to read a contactless card's number on-device. Only the last 4 digits and card network are saved. NFC hardware is optional (`required="false"`).
 
 ## Plugin telemetry check
 Current project dependencies reviewed in `pubspec.yaml` do not indicate analytics SDK/network telemetry by default.

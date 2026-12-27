@@ -42,6 +42,7 @@ class AddExpenseScreen extends ConsumerStatefulWidget {
 
 class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   static const _sameSourceCashbackDestination = '_sameSource';
+  static const _bottomBarHeight = 46 + 2 * AppSpacing.xs;
   static const _paymentModes = [
     FinarcPaymentModeOption(
       value: PaymentSourceType.cash,
@@ -74,6 +75,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   final _theirShare = TextEditingController();
   final _notes = TextEditingController();
   final _dateController = TextEditingController();
+  final _amountFocus = FocusNode();
+  final _scroll = ScrollController();
 
   String _paymentMode = PaymentSourceType.cash;
   int? _sourceId;
@@ -81,6 +84,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   int? _cashbackDestinationId;
   late DateTime _date;
   late bool _forOthersOpen;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -100,6 +104,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     _theirShare.dispose();
     _notes.dispose();
     _dateController.dispose();
+    _amountFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -150,6 +156,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 child: Form(
                   key: _formKey,
                   child: ListView(
+                    controller: _scroll,
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.fromLTRB(
@@ -197,6 +204,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                             const SizedBox(height: AppSpacing.xs),
                             TextFormField(
                               controller: _amount,
+                              focusNode: _amountFocus,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
@@ -365,6 +373,14 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                                 ),
                               ],
                             ),
+                            if (_isPastDatedWithoutBalanceChange) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                'Past date: this is added to your history and '
+                                "won't change your current balance.",
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -742,10 +758,23 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       ),
       child: SafeArea(
         top: false,
-        child: FinarcPrimaryButton(
-          onPressed: _submit,
-          label: 'Save Expense',
-          icon: Icons.check_circle_outline,
+        child: Row(
+          children: [
+            Expanded(
+              child: FinarcSecondaryButton(
+                onPressed: () => _submit(addAnother: true),
+                label: 'Save & Add Another',
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: FinarcPrimaryButton(
+                onPressed: _submit,
+                label: 'Save Expense',
+                icon: Icons.check_circle_outline,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -806,7 +835,60 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     });
   }
 
-  Future<void> _submit() async {
+  /// Cash, UPI and bank expenses dated before today are kept as history only.
+  /// Card expenses depend on the billing cycle instead.
+  bool get _isPastDatedWithoutBalanceChange =>
+      _resolvedPaymentMode != PaymentSourceType.creditCard &&
+      _dateOnly(_date).isBefore(_dateOnlyNow());
+
+  Future<void> _submit({bool addAnother = false}) async {
+    if (_saving) return; // A second tap must not save the expense twice.
+    _saving = true;
+    try {
+      await _save(addAnother: addAnother);
+    } finally {
+      _saving = false;
+    }
+  }
+
+  /// Clears what differs between expenses. The date and payment source stay,
+  /// so a run of old expenses only needs an amount and a name each.
+  void _startNextEntry({required String savedTitle, required double amount}) {
+    setState(() {
+      _amount.clear();
+      _title.clear();
+      _category.text = 'General';
+      _cashback.text = '0';
+      _cashbackDestinationType = CashbackDestinationType.unknown;
+      _cashbackDestinationId = null;
+      _recoverableParty.clear();
+      _theirShare.clear();
+      _notes.clear();
+      _forOthersOpen = widget.startForOthers;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _amountFocus.requestFocus();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Saved $savedTitle, ${inr(amount)}. Date and payment source kept.',
+          ),
+          duration: const Duration(seconds: 2),
+          // Sits above the save buttons, so the next entry isn't held up.
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            _bottomBarHeight + AppSpacing.xs,
+          ),
+        ),
+      );
+  }
+
+  Future<void> _save({required bool addAnother}) async {
     if (!_formKey.currentState!.validate()) return;
 
     final sources = ref.read(paymentSourcesProvider).valueOrNull;
@@ -871,7 +953,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             now: DateTime.now(),
             transactionType: type,
           )
-        : _dateOnly(_date).isBefore(_dateOnlyNow())
+        : _isPastDatedWithoutBalanceChange
         ? TransactionImpactType.historicalNoBalance
         : null;
 
@@ -939,7 +1021,13 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
 
     ref.invalidate(expenseListProvider);
     ref.invalidate(cardsOverviewProvider);
-    if (mounted) {
+    ref.invalidate(paymentSourcesProvider); // Its labels show balances.
+    if (!mounted) return;
+    if (addAnother) {
+      ref.invalidate(recentExpenseTemplatesProvider);
+      ref.invalidate(recoverablePartySuggestionsProvider);
+      _startNextEntry(savedTitle: title, amount: amount);
+    } else {
       Navigator.of(context).maybePop();
     }
   }

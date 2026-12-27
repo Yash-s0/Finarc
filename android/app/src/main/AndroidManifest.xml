@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Tap a contactless card to fill in the Add Card form. -->
+    <uses-permission android:name="android.permission.NFC" />
 
     <!-- Play/device filtering: Finarc is intended for handheld phones only. -->
     <uses-feature
@@ -11,6 +13,10 @@
     <uses-feature
         android:name="android.hardware.screen.portrait"
         android:required="true" />
+    <!-- Optional: phones without NFC must still be able to install Finarc. -->
+    <uses-feature
+        android:name="android.hardware.nfc"
+        android:required="false" />
 
     <application
         android:label="Finarc"

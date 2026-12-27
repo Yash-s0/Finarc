@@ -128,6 +128,7 @@ Important behavior:
 
 - Finarc does not store CVV, card expiry, full card number, full bank account number, or bank credentials.
 - Only masked or last-four card/account details may be stored.
+- Adding a card by NFC tap reads the card number on-device and keeps only the last 4 digits and card network.
 - Local database files and exported files may be readable on compromised, rooted, or poorly secured devices.
 - Plaintext backups and CSV exports should be stored privately and deleted when no longer needed.
 - Users can reset/delete local app data from profile data controls.

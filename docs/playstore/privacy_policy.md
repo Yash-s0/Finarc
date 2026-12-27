@@ -22,6 +22,12 @@ Finarc is an offline-first, local-first personal finance tracker. Financial data
 - Data remains on-device unless the user manually exports, backs up, imports, restores, shares, or otherwise moves files outside the app.
 - Finarc does not store CVV, card expiry, full card number, full bank account number, or bank credentials.
 
+## Adding a Card by Tap (NFC)
+- Tapping a contactless card to fill in the Add Card form is optional and only works while the user has that screen's tap prompt open.
+- The card's number is read on-device and reduced at once to the first 6 and last 4 digits, plus the card network and whether it is a debit card.
+- Contactless cards also send other data, such as expiry. Finarc does not use, log, or store it.
+- Only the last 4 digits and card network are saved, and only if the user saves the card. No payment is made and nothing is sent off the device.
+
 ## Backups and Exports
 - Backup/export files are user-controlled local files.
 - Full backups and CSV exports are plaintext.

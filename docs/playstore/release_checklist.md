@@ -11,6 +11,7 @@
 - [ ] Play release manifest has `RECEIVE_SMS` for local transaction SMS detection
 - [ ] Play release manifest has `FinarcSmsReceiver`
 - [ ] Play release manifest has Notification Listener service for optional user-enabled local detection
+- [ ] Play release manifest has `NFC`, with `android.hardware.nfc` marked `required="false"`
 - [ ] SMS/Call Log permission declaration completed in Play Console, if required
 - [ ] Privacy policy URL prepared and hosted
 - [ ] Data Safety form completed accurately
