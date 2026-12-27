@@ -77,6 +77,17 @@ object NotificationBridge {
     fun hasActiveSink(): Boolean = sinkRef != null
 
     private fun persistPayload(context: Context, payload: Map<String, Any?>) {
+        // Defence in depth: the queue is plaintext SharedPreferences, so only
+        // finance-looking messages may ever be written to it.
+        if (!NotificationCapturePolicy.isLikelyFinancialContent(
+                title = payload["title"] as? String,
+                body = payload["body"] as? String,
+                bigText = payload["bigText"] as? String,
+                subText = payload["subText"] as? String,
+            )
+        ) {
+            return
+        }
         val prefs = sharedPreferences(context)
         val queue = JSONArray(prefs.getString(PREFS_KEY_PENDING_EVENTS, "[]"))
         val event = payload.toMutableMap()

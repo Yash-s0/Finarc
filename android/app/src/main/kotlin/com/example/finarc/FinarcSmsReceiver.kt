@@ -40,6 +40,19 @@ class FinarcSmsReceiver : BroadcastReceiver() {
                 }
             }.trim()
             if (body.isBlank()) return
+            // Personal SMS and OTPs never leave the receiver: only messages
+            // that look like a transaction or bill are queued for the app.
+            val likelyFinancial = NotificationCapturePolicy.isLikelyFinancialContent(
+                title = sender,
+                body = body,
+                bigText = null,
+                subText = null,
+            )
+            if (!likelyFinancial) {
+                // Record that the receiver fired, but not who the SMS was from.
+                persistDiagnostics(appContext, System.currentTimeMillis(), null, null)
+                return
+            }
 
             val receivedAt = System.currentTimeMillis()
             val payload = mapOf(
@@ -56,14 +69,7 @@ class FinarcSmsReceiver : BroadcastReceiver() {
                 "category" to "sms",
             )
             val deliveredToFlutter = NotificationBridge.publish(appContext, payload)
-            if (!deliveredToFlutter &&
-                NotificationCapturePolicy.isLikelyFinancialContent(
-                    title = sender,
-                    body = body,
-                    bigText = null,
-                    subText = null,
-                )
-            ) {
+            if (!deliveredToFlutter) {
                 BackgroundNotificationHelper.showCapturedTransactionNotification(
                     context = appContext,
                     sourceLabel = "SMS",

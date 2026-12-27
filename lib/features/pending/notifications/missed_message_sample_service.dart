@@ -151,22 +151,72 @@ class MissedMessageSampleService {
     return file.writeAsString(buffer.toString(), flush: true);
   }
 
+  /// Reasons that are only produced after a message has passed the financial
+  /// keyword filter, i.e. it is a real finance message the parser struggled
+  /// with.
+  static const _postFilterReasons = {
+    'parser-no-candidate',
+    'confidence-low',
+    'parser-failed',
+    'future-payment-notice',
+    'blocked-future-payment-notice',
+  };
+
+  /// Whether an ingestion entry may be stored (with its text) as a parser
+  /// learning sample.
+  ///
+  /// Privacy rule: only messages that passed the financial filter, or that
+  /// the user pasted on purpose, are kept. Anything rejected before that
+  /// point (OTPs, personal SMS, chat notifications, disabled detection,
+  /// rate limiting, unknown senders) must never be persisted. The decision
+  /// is made from the pipeline's reason codes only, never from the message
+  /// text, so wording like "bill due" in a personal message can't opt it in.
   static bool isLearningSample(NotificationDebugEntry entry) {
-    if (entry.sourceType == 'manualPaste') return true;
-    if (entry.decision == 'pending-created') return false;
-    final type = classify(entry);
-    if (type == 'bill_due' ||
-        type == 'card_payment' ||
-        type == 'wallet_balance') {
+    return _isLearning(
+      sourceType: entry.sourceType,
+      decision: entry.decision,
+      reason: entry.reason,
+      parseResult: entry.parseResult ?? entry.result,
+    );
+  }
+
+  static bool _isLearning({
+    required String sourceType,
+    required String decision,
+    required String reason,
+    required String parseResult,
+  }) {
+    if (sourceType == 'manualPaste') return true;
+    if (decision == 'pending-created') return false;
+    if (reason.startsWith('card-bill-due-') ||
+        reason.startsWith('card-payment-')) {
       return true;
     }
-    if (entry.decision == 'ignored' || entry.decision == 'duplicate') {
-      return true;
-    }
-    return entry.reason == 'parser-no-candidate' ||
-        entry.reason == 'confidence-low' ||
-        entry.parseResult == 'parser-failed' ||
-        entry.parseResult == 'parsed-low-confidence';
+    if (decision == 'duplicate') return true;
+    if (_postFilterReasons.contains(reason)) return true;
+    return parseResult == 'parser-failed' ||
+        parseResult == 'parsed-low-confidence';
+  }
+
+  /// Deletes samples stored by older versions that don't meet the privacy
+  /// rule above (e.g. OTPs and personal messages kept as "ignored"
+  /// samples). Idempotent; returns the number of rows removed.
+  Future<int> purgeNonLearningSamples() async {
+    final rows = await _db.select(_db.missedMessageSamples).get();
+    final ids = [
+      for (final row in rows)
+        if (!_isLearning(
+          sourceType: row.sourceType,
+          decision: row.decision,
+          reason: row.reason,
+          parseResult: row.parseResult,
+        ))
+          row.id,
+    ];
+    if (ids.isEmpty) return 0;
+    return (_db.delete(
+      _db.missedMessageSamples,
+    )..where((row) => row.id.isIn(ids))).go();
   }
 
   static String classify(NotificationDebugEntry entry) {

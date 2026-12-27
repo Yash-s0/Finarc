@@ -52,7 +52,10 @@ class FinarcNotificationListenerService : NotificationListenerService() {
             bigText = expandedText,
             subText = subText,
         )
-        if (!likelyFinancial && !NotificationBridge.hasActiveSink()) return
+        // Non-financial notifications (chats, OTPs, email) are dropped here,
+        // whether or not the app is open, so their text is never queued or
+        // handed to the Dart side.
+        if (!likelyFinancial) return
 
         val appName = try {
             val info = packageManager.getApplicationInfo(sbn.packageName, 0)
