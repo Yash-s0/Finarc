@@ -555,7 +555,7 @@ class DetectionSettingsSection extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xxs),
               Text(
-                'Finarc only checks selected financial notifications and creates pending transactions for your confirmation. Chat and social apps are ignored.',
+                'Finarc looks for payments and bills in notifications from bank, payment, SMS and email apps, and WhatsApp. Transactions wait for you to confirm them. Other chat and social apps are ignored.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: AppSpacing.sm),

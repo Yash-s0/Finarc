@@ -37,8 +37,8 @@ Primary workflows include:
 - Financial data stays on the device unless the user explicitly exports, backs up, imports, restores, shares, or otherwise moves a file outside the app.
 - Notification access is optional and is used only for detecting transaction-like financial notifications.
 - Detected notification transactions are not posted automatically. They become pending transactions and require user confirmation before becoming app records.
-- Chat, social, and email apps are blocked or ignored by the notification detection policy.
-- UPI, payment, wallet, and CRED notification detection is optional and disabled by default unless enabled by the user.
+- Gmail, Outlook, Samsung Email, and WhatsApp notifications are used only when they mention a recognised bank or payment service with payment wording and an amount. Other chat and social apps are ignored.
+- UPI, payment, wallet, and CRED notification detection is on by default once notification access is granted, and can be turned off.
 
 ## Architecture Overview
 
@@ -110,8 +110,9 @@ Important behavior:
 - Notification contents are not uploaded to a backend during normal app usage.
 - Detected events become pending transactions.
 - Pending transactions require user confirmation before they affect account, wallet, card, loan, recoverable, or split expense records.
-- Unsupported or blocked app categories such as chat, social, and email apps are ignored.
-- Optional UPI/payment/wallet/CRED provider detection remains disabled until the user enables it.
+- Card bill notices can create or update a card's bill, and Amazon Pay balance messages can update the Amazon Pay wallet balance, without confirmation.
+- Financial notifications relayed by Gmail, Outlook, Samsung Email, and WhatsApp are checked against stricter rules. Other chat and social apps are ignored.
+- UPI/payment/wallet/CRED detection is on by default once access is granted, and has its own switch.
 
 ## Data Storage and Backup/Export Behavior
 
@@ -168,7 +169,7 @@ Script summary:
 - `build_personal_debug.sh`: Builds `personalDebug` for local personal testing.
 - `install_debug.sh`: Builds if needed and installs the safe debug APK with `adb install -r`.
 - `install_personal_debug.sh`: Builds and installs the personal debug APK with `adb install -r`.
-- `check_play_manifest.sh`: Validates merged Play/release manifests include notification listener and SMS recovery entries.
+- `check_play_manifest.sh`: Validates the most recently built Play/release manifest includes notification listener and SMS recovery entries. Set `MERGED_MANIFEST_OVERRIDE` to check a specific file.
 - `build_play_release.sh`: Runs analyze, tests, release APK/AAB builds, manifest validation, and release APK audit.
 
 Play release output paths:

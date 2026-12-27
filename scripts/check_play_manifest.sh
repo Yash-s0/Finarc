@@ -16,10 +16,10 @@ if [[ -z "$MERGED_MANIFEST" ]]; then
     "build/app/intermediates/bundle_manifest/release/processApplicationManifestReleaseForBundle/AndroidManifest.xml"
   )
 
+  # Old builds leave their manifests behind, so check the newest one.
   for p in "${CANDIDATE_PATHS[@]}"; do
-    if [[ -f "$p" ]]; then
+    if [[ -f "$p" && ( -z "$MERGED_MANIFEST" || "$p" -nt "$MERGED_MANIFEST" ) ]]; then
       MERGED_MANIFEST="$p"
-      break
     fi
   done
 fi

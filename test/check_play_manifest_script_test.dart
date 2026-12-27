@@ -18,6 +18,40 @@ void main() {
     );
   }
 
+  test('checks the newest build, not a leftover from an older one', () async {
+    final root = Directory.systemTemp.createTempSync('finarc_manifest_test');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final script = p.join(root.path, 'scripts', 'check_play_manifest.sh');
+    Directory(p.dirname(script)).createSync();
+    File(scriptPath).copySync(script);
+
+    void addBuild(String path, String fixture, DateTime builtAt) {
+      final file = File(
+        p.join(root.path, 'build/app/intermediates/merged_manifest', path),
+      )..createSync(recursive: true);
+      file
+        ..writeAsStringSync(
+          File(p.join(fixturesDir, fixture)).readAsStringSync(),
+        )
+        ..setLastModifiedSync(builtAt);
+    }
+
+    addBuild(
+      'playRelease/processPlayReleaseMainManifest/AndroidManifest.xml',
+      'play_release_valid.xml',
+      DateTime(2026, 1, 1),
+    );
+    addBuild(
+      'release/processReleaseMainManifest/AndroidManifest.xml',
+      'play_release_invalid_read_sms.xml',
+      DateTime(2026, 1, 2),
+    );
+
+    final result = await Process.run('bash', [script]);
+    expect(result.stdout.toString(), contains('processReleaseMainManifest'));
+    expect(result.exitCode, isNot(0));
+  });
+
   test('allows valid Play release manifest fixture', () async {
     final result = await runScriptWithFixture('play_release_valid.xml');
     expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');

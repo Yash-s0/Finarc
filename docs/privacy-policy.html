@@ -571,7 +571,7 @@
           notification detection, and data deletion.
         </p>
         <div class="meta" aria-label="Policy metadata">
-          <span class="pill">Effective date: June 18, 2026</span>
+          <span class="pill">Effective date: December 27, 2026</span>
           <span class="pill">Offline-first</span>
           <span class="pill">Local-first</span>
           <span class="pill">No account required</span>
@@ -676,26 +676,56 @@
         <section id="notification-access">
           <h2>4. Notification Access Usage</h2>
           <p>
-            Notification access is optional. If you grant notification access and
-            enable detection settings, Finarc may inspect supported financial
-            notifications locally on your device to detect transaction-like events.
+            Notification access is optional, and Finarc cannot read notifications
+            until you grant it in Android settings. Once access is granted and
+            detection is on, Finarc checks the text of incoming notifications on your
+            device for payments and bills. Notifications that do not look financial
+            are dropped straight away.
+          </p>
+          <p>Finarc can detect payments and bills in notifications from:</p>
+          <ul>
+            <li>Bank and card apps.</li>
+            <li>UPI, payment, and wallet apps, such as Google Pay, PhonePe, Paytm, BHIM, Amazon Pay, and CRED.</li>
+            <li>SMS apps, such as Google Messages, when the sender looks like a bank or payment service.</li>
+            <li>
+              Gmail, Outlook, Samsung Email, WhatsApp, and WhatsApp Business, only when
+              the notification mentions a bank or payment service Finarc recognises,
+              along with payment wording and an amount.
+            </li>
+          </ul>
+          <p>
+            Finarc reads only the text shown in the notification. It does not open your
+            mailbox or your chats. Notifications from Telegram, Instagram, Facebook,
+            Messenger, and Snapchat are not read.
           </p>
           <p>
-            Notification contents are processed on-device and are not uploaded to a
-            backend during normal app usage. Chat, social, and email apps are blocked
-            or ignored. UPI, payment, wallet, and CRED notification detection is
-            optional and disabled by default unless you enable it.
+            Detection, including for UPI and payment apps, is on by default once you
+            grant access. You can turn off UPI and payment apps, or all notification
+            detection, in Finarc at any time. You can also remove access in Android
+            settings. Notification contents are processed on-device and are not uploaded
+            to a backend during normal app usage.
           </p>
         </section>
 
         <section id="pending-review">
           <h2>5. Pending Transaction Confirmation</h2>
           <p>
-            Detected notification events are not automatically committed as final
-            finance records. They are added as pending transactions for your review.
-            You must confirm, edit, or reject them before they affect your tracked
-            balances and records.
+            Transactions detected from notifications or SMS are not automatically
+            committed as final finance records. They are added as pending transactions
+            for your review. You must confirm, edit, or reject them before they are
+            added to your records.
           </p>
+          <p>Two kinds of message can update your records without asking first:</p>
+          <ul>
+            <li>
+              A bill notice for a credit card you have added can create or update that
+              card's bill, including its amount and due date.
+            </li>
+            <li>
+              An Amazon Pay message that states your new balance can update the balance
+              of your Amazon Pay wallet in Finarc.
+            </li>
+          </ul>
         </section>
 
         <section id="sms-permissions">
@@ -837,7 +867,7 @@
 
       <footer>
         <p>Finarc Privacy Policy.</p>
-        <p>Last updated: June 18, 2026.</p>
+        <p>Last updated: December 27, 2026.</p>
         <p>(c) 2026 Finarc.</p>
       </footer>
     </div>

@@ -16,6 +16,18 @@ flutter build apk --release -t lib/main.dart --dart-define=APP_MODE=release
 echo "Building Play-safe release app bundle..."
 flutter build appbundle --release -t lib/main.dart --dart-define=APP_MODE=release
 
+# Check the manifest of this build, not one left over from another build type.
+export MERGED_MANIFEST_OVERRIDE="$ROOT_DIR/build/app/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml"
+if [[ ! -f "$MERGED_MANIFEST_OVERRIDE" ]]; then
+  echo "ERROR: Release manifest not found: $MERGED_MANIFEST_OVERRIDE"
+  exit 1
+fi
+APP_VERSION="$(sed -nE 's/^version:[[:space:]]*([^[:space:]]+).*/\1/p' pubspec.yaml)"
+if ! grep -q "android:versionCode=\"${APP_VERSION#*+}\"" "$MERGED_MANIFEST_OVERRIDE"; then
+  echo "ERROR: Release manifest is not for version $APP_VERSION."
+  exit 1
+fi
+
 echo "Validating release merged manifest..."
 "$ROOT_DIR/scripts/check_play_manifest.sh"
 

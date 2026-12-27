@@ -1,6 +1,6 @@
 # Finarc Privacy Policy Notes (Draft)
 
-_Last updated: 2026-06-18_
+_Last updated: 2026-12-27_
 
 Canonical hosted policy page for release:
 
@@ -38,10 +38,12 @@ Finarc is an offline-first, local-first personal finance tracker. Financial data
 ## Notifications and Reminders
 - Local reminders and alerts are generated and shown on-device.
 - Notification access is optional.
-- If the user grants notification access and enables detection, supported financial notifications can be processed locally to create pending transactions.
-- Detected transactions require user confirmation before they affect tracked records.
-- Chat, social, and email apps are blocked or ignored.
-- UPI, payment, wallet, and CRED notification detection is optional and disabled by default unless enabled by the user.
+- Once the user grants notification access and detection is on, financial notifications are processed locally to create pending transactions. Notifications that do not look financial are dropped.
+- Sources are bank and card apps, UPI/payment/wallet apps, and SMS apps. Gmail, Outlook, Samsung Email, WhatsApp, and WhatsApp Business notifications are used only when they mention a recognised bank or payment service with payment wording and an amount.
+- Only the notification text is read, never a mailbox or chat. Telegram, Instagram, Facebook, Messenger, and Snapchat notifications are not read.
+- Detection, including for UPI/payment apps, is on by default once access is granted. The user can turn off payment apps or all detection.
+- Detected transactions require user confirmation before they are added to tracked records.
+- Card bill notices can create or update a card's bill, and Amazon Pay balance messages can update the Amazon Pay wallet balance, without confirmation.
 
 ## Play Store Release Scope
 - The Play Store/release build may request SMS permissions for local transaction SMS detection and recovery.
