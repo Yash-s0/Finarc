@@ -3,7 +3,7 @@ description: "Finarc is a personal finance tracker app that helps you track your
 
 publish_to: 'none'
 
-version: 1.1.62+82
+version: 1.1.63+83
  
 environment:
   sdk: ^3.12.0
