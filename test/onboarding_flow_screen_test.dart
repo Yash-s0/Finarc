@@ -67,6 +67,8 @@ void main() {
     WidgetTester tester, {
     _FakeNotificationPermissionService? permissionService,
   }) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final service = permissionService ?? _FakeNotificationPermissionService();

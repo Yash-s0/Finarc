@@ -37,6 +37,44 @@ class FinarcSourceDropdown<T> extends StatelessWidget {
   final IconData icon;
   final String emptyText;
 
+  static const double _iconsAndPadding = 116;
+
+  /// Labels end in a balance or card number ("Salary Account • ₹84,250.50").
+  /// The field would cut that end off and show a wrong-looking amount, so
+  /// shorten the name instead, or leave the amount out if nothing else fits.
+  static String _shortenName(
+    String label, {
+    required double maxWidth,
+    required TextStyle? style,
+    required TextScaler textScaler,
+  }) {
+    bool fits(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width <= maxWidth;
+    }
+
+    if (fits(label)) return label;
+    final split = label.lastIndexOf(' • ');
+    final name = split < 0 ? label : label.substring(0, split);
+    final end = split < 0 ? '' : label.substring(split);
+    String? shorten(String end) {
+      for (var length = name.length - 1; length >= 4; length--) {
+        final short = '${name.substring(0, length).trimRight()}…$end';
+        if (fits(short)) return short;
+      }
+      return null;
+    }
+
+    return shorten(end) ?? (fits(name) ? name : shorten('') ?? name);
+  }
+
   @override
   Widget build(BuildContext context) {
     return FormField<T>(
@@ -72,12 +110,24 @@ class FinarcSourceDropdown<T> extends StatelessWidget {
             final width = constraints.hasBoundedWidth
                 ? constraints.maxWidth
                 : null;
+            final fieldStyle = theme.textTheme.bodyLarge;
+            String fitLabel(String text) => width == null
+                ? text
+                : _shortenName(
+                    text,
+                    maxWidth: width - _iconsAndPadding,
+                    style: fieldStyle,
+                    textScaler: MediaQuery.textScalerOf(context),
+                  );
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DropdownMenu<T?>(
-                  key: key,
+                  // The field only reads its text once, so start it afresh when
+                  // it changes: a save alters the balance, or the phone is
+                  // turned and there is room for more.
+                  key: ValueKey(fitLabel(displayText)),
                   enabled: enabled && options.isNotEmpty,
                   initialSelection: selectedValue,
                   width: width,
@@ -90,6 +140,7 @@ class FinarcSourceDropdown<T> extends StatelessWidget {
                         ? AppColors.darkAccent
                         : AppColors.lightAccent,
                   ),
+                  textStyle: fieldStyle,
                   label: Text(label),
                   hintText: options.isEmpty ? emptyText : displayText,
                   menuStyle: MenuStyle(
@@ -136,7 +187,8 @@ class FinarcSourceDropdown<T> extends StatelessWidget {
                     ...options.map(
                       (option) => DropdownMenuEntry<T?>(
                         value: option.value,
-                        label: option.label,
+                        label: fitLabel(option.label),
+                        labelWidget: Text(option.label),
                         style: ButtonStyle(
                           textStyle: WidgetStatePropertyAll(menuTextStyle),
                           padding: const WidgetStatePropertyAll(

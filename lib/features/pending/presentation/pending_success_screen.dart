@@ -27,6 +27,7 @@ class PendingSuccessScreen extends StatelessWidget {
           Center(
             child: Text(
               'Transaction Confirmed',
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
           ),
@@ -34,6 +35,7 @@ class PendingSuccessScreen extends StatelessWidget {
           Center(
             child: Text(
               'Added to your expense timeline successfully.',
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
@@ -85,7 +87,15 @@ class PendingSuccessScreen extends StatelessWidget {
           Expanded(
             child: Text(label, style: Theme.of(context).textTheme.labelMedium),
           ),
-          Text(value, style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
         ],
       ),
     );

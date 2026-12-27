@@ -205,6 +205,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _network,
                     decoration: InputDecoration(
                       labelText: 'Card type',

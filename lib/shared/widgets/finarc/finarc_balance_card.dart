@@ -60,8 +60,14 @@ class FinarcBalanceCard extends StatelessWidget {
                 leading!,
                 const SizedBox(width: AppSpacing.xs),
               ],
-              Text(label, style: Theme.of(context).textTheme.labelMedium),
-              const Spacer(),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
               if (statusLabel != null)
                 FinarcStatusBadge(
                   label: statusLabel!,
@@ -104,7 +110,7 @@ class FinarcBalanceCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     trendLabel!,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: isDark

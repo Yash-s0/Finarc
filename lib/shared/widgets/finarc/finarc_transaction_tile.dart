@@ -131,12 +131,14 @@ class FinarcTransactionTile extends StatelessWidget {
                     ),
                     if (amountMeta != null) ...[
                       const SizedBox(height: 2),
-                      Text(
-                        amountMeta!,
-                        textAlign: TextAlign.end,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          amountMeta!,
+                          textAlign: TextAlign.end,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ),
                     ],
                     if (statusLabel != null) ...[

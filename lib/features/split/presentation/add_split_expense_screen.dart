@@ -139,6 +139,7 @@ class _AddSplitExpenseScreenState extends ConsumerState<AddSplitExpenseScreen> {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           DropdownButtonFormField<int>(
+                            isExpanded: true,
                             initialValue: _paidByMemberId,
                             decoration: const InputDecoration(
                               labelText: 'Paid by',
@@ -151,6 +152,8 @@ class _AddSplitExpenseScreenState extends ConsumerState<AddSplitExpenseScreen> {
                                       m.isCurrentUser
                                           ? '${m.name} (You)'
                                           : m.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 )
@@ -183,6 +186,7 @@ class _AddSplitExpenseScreenState extends ConsumerState<AddSplitExpenseScreen> {
                             const FinarcSectionHeader(title: 'Payment Source'),
                             const SizedBox(height: AppSpacing.sm),
                             DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: _paymentSourceType,
                               decoration: const InputDecoration(
                                 labelText: 'Payment mode',

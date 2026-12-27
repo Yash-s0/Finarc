@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import 'finarc_amount_text.dart';
 import 'finarc_status_badge.dart';
 
 class FinarcAccountTile extends StatelessWidget {
@@ -45,63 +46,71 @@ class FinarcAccountTile extends StatelessWidget {
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
       ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: isDark
-                ? AppColors.darkPrimarySoft
-                : AppColors.lightPrimarySoft,
-            child: Icon(
-              icon,
-              size: 18,
-              color:
-                  iconColor ??
-                  (isDark ? AppColors.darkAccent : AppColors.lightAccent),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.titleSmall),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle!,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                ],
-                if (meta != null) ...[
-                  const SizedBox(height: 2),
-                  Text(meta!, style: Theme.of(context).textTheme.labelMedium),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                amount,
-                style: AppTextStyles.amountStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 15,
-                ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: isDark
+                  ? AppColors.darkPrimarySoft
+                  : AppColors.lightPrimarySoft,
+              child: Icon(
+                icon,
+                size: 18,
+                color:
+                    iconColor ??
+                    (isDark ? AppColors.darkAccent : AppColors.lightAccent),
               ),
-              if (badge != null) ...[
-                const SizedBox(height: AppSpacing.xxs),
-                FinarcStatusBadge(
-                  label: badge!,
-                  tone: FinarcStatusTone.neutral,
-                  compact: true,
-                ),
-              ],
-            ],
-          ),
-        ],
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleSmall),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ],
+                  if (meta != null) ...[
+                    const SizedBox(height: 2),
+                    Text(meta!, style: Theme.of(context).textTheme.labelMedium),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            ConstrainedBox(
+              // Leaves the name enough room to stay readable.
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth * 0.45,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  FinarcAmountText(
+                    amount,
+                    style: AppTextStyles.amountStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      size: 15,
+                    ),
+                  ),
+                  if (badge != null) ...[
+                    const SizedBox(height: AppSpacing.xxs),
+                    FinarcStatusBadge(
+                      label: badge!,
+                      tone: FinarcStatusTone.neutral,
+                      compact: true,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
 

@@ -139,56 +139,65 @@ class LoansDashboardScreen extends ConsumerWidget {
                         onTap: () =>
                             context.push('/loans/${data.activeLoans[i].id}'),
                         padding: const EdgeInsets.all(AppSpacing.sm),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundColor: AppColors.darkPrimarySoft,
-                              child: const Icon(
-                                Icons.account_balance_wallet_outlined,
-                                size: 18,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(data.activeLoans[i].title),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    data.activeLoans[i].lenderName,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  inr(data.activeLoans[i].currentOutstanding),
-                                  style: AppTextStyles.amountStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                    size: 16,
-                                    weight: FontWeight.w700,
-                                  ),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 18,
+                                backgroundColor: AppColors.darkPrimarySoft,
+                                child: const Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                  size: 18,
                                 ),
-                                const SizedBox(height: 2),
-                                FinarcStatusBadge(
-                                  label: data.activeLoans[i].loanType
-                                      .toUpperCase(),
-                                  tone: FinarcStatusTone.neutral,
-                                  compact: true,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(data.activeLoans[i].title),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      data.activeLoans[i].lenderName,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          ],
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: constraints.maxWidth * 0.45,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    FinarcAmountText(
+                                      inr(
+                                        data.activeLoans[i].currentOutstanding,
+                                      ),
+                                      style: AppTextStyles.amountStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                        size: 16,
+                                        weight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    FinarcStatusBadge(
+                                      label: data.activeLoans[i].loanType
+                                          .toUpperCase(),
+                                      tone: FinarcStatusTone.neutral,
+                                      compact: true,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       if (i != data.activeLoans.length - 1)
@@ -243,35 +252,46 @@ class _EmiRow extends StatelessWidget {
       _ => 'Upcoming',
     };
 
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                schedule.loan.title,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Due ${schedule.nextDate.day}/${schedule.nextDate.month}/${schedule.nextDate.year}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  schedule.loan.title,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Due ${schedule.nextDate.day}/${schedule.nextDate.month}/${schedule.nextDate.year}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
-        ),
-        Text(
-          inr(schedule.remainingAmount),
-          style: AppTextStyles.amountStyle(
-            color: Theme.of(context).colorScheme.onSurface,
-            size: 14,
-            weight: FontWeight.w700,
+          const SizedBox(width: AppSpacing.xs),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.45),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                FinarcAmountText(
+                  inr(schedule.remainingAmount),
+                  style: AppTextStyles.amountStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    size: 14,
+                    weight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                FinarcStatusBadge(label: dueLabel, tone: tone, compact: true),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        FinarcStatusBadge(label: dueLabel, tone: tone, compact: true),
-      ],
+        ],
+      ),
     );
   }
 }

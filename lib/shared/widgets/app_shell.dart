@@ -206,42 +206,47 @@ class _AppShellState extends State<AppShell> {
                 ),
               ),
             ),
-            child: NavigationBar(
-              height: _bottomNavHeight,
-              selectedIndex: widget.navigationShell.currentIndex,
-              onDestinationSelected: (index) {
-                widget.navigationShell.goBranch(
-                  index,
-                  initialLocation: index == widget.navigationShell.currentIndex,
-                );
-              },
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home_rounded),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.receipt_long_outlined),
-                  selectedIcon: Icon(Icons.receipt_long_rounded),
-                  label: 'Expenses',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.credit_card_outlined),
-                  selectedIcon: Icon(Icons.credit_card_rounded),
-                  label: 'Cards',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.call_split_outlined),
-                  selectedIcon: Icon(Icons.call_split_rounded),
-                  label: 'Split',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.person_outline),
-                  selectedIcon: Icon(Icons.person_rounded),
-                  label: 'Profile',
-                ),
-              ],
+            // Five tabs share the width, so their labels can't grow much.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.1,
+              child: NavigationBar(
+                height: _bottomNavHeight,
+                selectedIndex: widget.navigationShell.currentIndex,
+                onDestinationSelected: (index) {
+                  widget.navigationShell.goBranch(
+                    index,
+                    initialLocation:
+                        index == widget.navigationShell.currentIndex,
+                  );
+                },
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home_rounded),
+                    label: 'Home',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.receipt_long_outlined),
+                    selectedIcon: Icon(Icons.receipt_long_rounded),
+                    label: 'Expenses',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.credit_card_outlined),
+                    selectedIcon: Icon(Icons.credit_card_rounded),
+                    label: 'Cards',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.call_split_outlined),
+                    selectedIcon: Icon(Icons.call_split_rounded),
+                    label: 'Split',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.person_outline),
+                    selectedIcon: Icon(Icons.person_rounded),
+                    label: 'Profile',
+                  ),
+                ],
+              ),
             ),
           ),
         ),

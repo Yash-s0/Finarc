@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,8 +16,7 @@ import '../data/cards_providers.dart';
 class CardDetailScreen extends ConsumerWidget {
   const CardDetailScreen({super.key, required this.cardId});
 
-  static const double _embeddedTransactionHeight = 320;
-  static const double _embeddedTransactionEstimate = 76;
+  static const int _recentTransactionLimit = 20;
 
   final int cardId;
 
@@ -188,13 +189,17 @@ class CardDetailScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      GridView.count(
-                        crossAxisCount: 2,
+                      GridView(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              mainAxisExtent: FinarcMetricCard.gridRowHeight,
+                              crossAxisSpacing: AppSpacing.xs,
+                              mainAxisSpacing: AppSpacing.xs,
+                            ),
                         shrinkWrap: true,
+                        padding: EdgeInsets.zero,
                         physics: const NeverScrollableScrollPhysics(),
-                        childAspectRatio: 1.72,
-                        crossAxisSpacing: AppSpacing.xs,
-                        mainAxisSpacing: AppSpacing.xs,
                         children: [
                           FinarcMetricCard(
                             title: 'Available Limit',
@@ -335,11 +340,11 @@ class CardDetailScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             FinarcContainedList(
-                              itemCount: vm.recentTransactions.length,
-                              itemExtentEstimate: _embeddedTransactionEstimate,
-                              maxHeight: _embeddedTransactionHeight,
-                              physics: const NeverScrollableScrollPhysics(),
-                              showScrollbar: false,
+                              itemCount: math.min(
+                                vm.recentTransactions.length,
+                                _recentTransactionLimit,
+                              ),
+                              showAll: true,
                               emptyState: FinarcEmptyState(
                                 title: 'No transactions yet',
                                 subtitle:
@@ -458,7 +463,7 @@ class CardDetailScreen extends ConsumerWidget {
           children: [
             Text(label, style: Theme.of(context).textTheme.labelMedium),
             const SizedBox(height: AppSpacing.xxs),
-            Text(
+            FinarcAmountText(
               amount,
               style: AppTextStyles.amountStyle(
                 color: accent,

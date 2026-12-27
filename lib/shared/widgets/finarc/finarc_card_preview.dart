@@ -22,6 +22,13 @@ class FinarcCardPreview extends StatelessWidget {
     this.footer,
   });
 
+  /// Height that fits everything on the card, for use in a [PageView]. Grows
+  /// with the user's font size; about half the card is text.
+  static double pageHeight(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return 204 + 110 * (textScale - 1).clamp(0, double.infinity);
+  }
+
   final String bank;
   final String nickname;
   final String maskedNumber;
@@ -72,6 +79,8 @@ class FinarcCardPreview extends StatelessWidget {
               Expanded(
                 child: Text(
                   bank,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall?.copyWith(color: primaryFg),
@@ -88,6 +97,8 @@ class FinarcCardPreview extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           Text(
             nickname,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: secondaryFg),
@@ -96,11 +107,16 @@ class FinarcCardPreview extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  maskedNumber,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(color: secondaryFg),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    maskedNumber,
+                    maxLines: 1,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(color: secondaryFg),
+                  ),
                 ),
               ),
               Text(
@@ -115,12 +131,17 @@ class FinarcCardPreview extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            outstanding,
-            style: AppTextStyles.amountStyle(
-              color: primaryFg,
-              size: 20,
-              weight: FontWeight.w800,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              outstanding,
+              maxLines: 1,
+              style: AppTextStyles.amountStyle(
+                color: primaryFg,
+                size: 20,
+                weight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.xs),

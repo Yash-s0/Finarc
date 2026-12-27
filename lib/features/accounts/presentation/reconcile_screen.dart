@@ -68,7 +68,7 @@ class _ReconcileScreenState extends ConsumerState<ReconcileScreen> {
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                     const SizedBox(height: AppSpacing.xxs),
-                    Text(
+                    FinarcAmountText(
                       inr(current),
                       style: AppTextStyles.amountStyle(
                         color: Theme.of(context).colorScheme.onSurface,

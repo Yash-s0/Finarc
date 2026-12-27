@@ -193,7 +193,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            FinarcAmountText(
                               inr(amount),
                               style: AppTextStyles.amountStyle(
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -449,6 +449,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                               if (cashback > 0) ...[
                                 const SizedBox(height: AppSpacing.sm),
                                 DropdownButtonFormField<String>(
+                                  isExpanded: true,
                                   initialValue: _cashbackDestinationType,
                                   decoration: const InputDecoration(
                                     labelText: 'Cashback destination',
@@ -467,6 +468,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                                       top: AppSpacing.sm,
                                     ),
                                     child: DropdownButtonFormField<int>(
+                                      isExpanded: true,
                                       initialValue: _cashbackDestinationId,
                                       decoration: InputDecoration(
                                         labelText:
@@ -560,7 +562,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               FinarcActionChip(
                 key: Key('expense-recent-${t.id}'),
                 icon: Icons.history_rounded,
-                label: '${t.title} · ${inr(t.amount)}',
+                label: t.title,
+                detail: inr(t.amount),
                 selected:
                     _title.text.trim().toLowerCase() ==
                     t.title.trim().toLowerCase(),

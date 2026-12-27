@@ -45,9 +45,6 @@ class BillReviewContext {
 }
 
 class _BillDetailScreenState extends ConsumerState<BillDetailScreen> {
-  static const double _embeddedTransactionHeight = 320;
-  static const double _embeddedTransactionEstimate = 76;
-
   final _paymentFormKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
@@ -284,11 +281,8 @@ class _BillDetailScreenState extends ConsumerState<BillDetailScreen> {
                       const SizedBox(height: AppSpacing.xs),
                       FinarcContainedList(
                         itemCount: data.txns.length,
-                        itemExtentEstimate: _embeddedTransactionEstimate,
-                        maxHeight: _embeddedTransactionHeight,
+                        showAll: true,
                         emptyHeight: 176,
-                        physics: const NeverScrollableScrollPhysics(),
-                        showScrollbar: false,
                         emptyState: FinarcEmptyState(
                           title: isOpeningBill
                               ? 'Opening balance adjustment'

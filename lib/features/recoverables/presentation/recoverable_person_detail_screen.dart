@@ -25,9 +25,6 @@ class RecoverablePersonDetailScreen extends ConsumerStatefulWidget {
 
 class _RecoverablePersonDetailScreenState
     extends ConsumerState<RecoverablePersonDetailScreen> {
-  static const double _embeddedTransactionHeight = 320;
-  static const double _embeddedTransactionEstimate = 84;
-
   String _filter = RecoverableSourceFilter.all;
 
   @override
@@ -131,8 +128,6 @@ class _RecoverablePersonDetailScreenState
                       const SizedBox(height: AppSpacing.xs),
                       FinarcContainedList(
                         itemCount: filteredItems.length,
-                        itemExtentEstimate: _embeddedTransactionEstimate,
-                        maxHeight: _embeddedTransactionHeight,
                         emptyState: FinarcEmptyState(
                           title: 'No items for this filter',
                           subtitle: 'Try another source tab.',
@@ -205,7 +200,7 @@ class _RecoverableItemCard extends StatelessWidget {
             '${transactionDateLabel(item.transactionDate, includeTimeForToday: false)} • ${_sourceLabel(item)}',
         amount: inr(item.remainingRecoverableAmount),
         amountMeta:
-            'Base ${inr(item.recoverableBaseAmount)} • Recovered ${inr(item.recoveredAmount)}',
+            'Base ${inr(item.recoverableBaseAmount)}\nRecovered ${inr(item.recoveredAmount)}',
         badges: [
           FinarcTransactionPresentation.recoverableStatusBadge(item.status),
           ..._billingBadges(item),

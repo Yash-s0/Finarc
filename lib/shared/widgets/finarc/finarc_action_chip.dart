@@ -11,10 +11,14 @@ class FinarcActionChip extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.icon,
+    this.detail,
     this.selected = false,
   });
 
   final String label;
+
+  /// Shown after [label], and kept whole when [label] has to be shortened.
+  final String? detail;
   final VoidCallback onTap;
   final IconData? icon;
   final bool selected;
@@ -50,7 +54,21 @@ class FinarcActionChip extends StatelessWidget {
                     : (isDark ? AppColors.darkAccent : AppColors.lightAccent),
               ),
             ),
-      label: Text(label),
+      label: detail == null
+          ? Text(label)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Text(' · $detail'),
+              ],
+            ),
       labelStyle: Theme.of(
         context,
       ).textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),

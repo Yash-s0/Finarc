@@ -140,7 +140,7 @@ class _CardsOverviewScreenState extends ConsumerState<CardsOverviewScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               SizedBox(
-                height: 204,
+                height: FinarcCardPreview.pageHeight(context),
                 child: PageView.builder(
                   controller: _pageController,
                   itemCount: summaries.length,
@@ -250,15 +250,17 @@ class _CardsOverviewScreenState extends ConsumerState<CardsOverviewScreen> {
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-                child: Text(
-                  tabs[index],
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: selected
-                        ? Theme.of(context).colorScheme.onSurface
-                        : Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.64),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    tabs[index],
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: selected
+                          ? Theme.of(context).colorScheme.onSurface
+                          : Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withValues(alpha: 0.64),
+                    ),
                   ),
                 ),
               ),
@@ -291,13 +293,16 @@ class _CardsOverviewScreenState extends ConsumerState<CardsOverviewScreen> {
           final hasDues = hasActiveBill && vm.currentDueAmount > 0.009;
           return Column(
             children: [
-              GridView.count(
-                crossAxisCount: 2,
+              GridView(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisExtent: FinarcMetricCard.gridRowHeight,
+                  crossAxisSpacing: AppSpacing.xs,
+                  mainAxisSpacing: AppSpacing.xs,
+                ),
                 shrinkWrap: true,
+                padding: EdgeInsets.zero,
                 physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 1.9,
-                crossAxisSpacing: AppSpacing.xs,
-                mainAxisSpacing: AppSpacing.xs,
                 children: [
                   FinarcMetricCard(
                     title: 'Total Card Dues',
@@ -367,7 +372,7 @@ class _CardsOverviewScreenState extends ConsumerState<CardsOverviewScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              FinarcAmountText(
                                 inr(vm.currentDueAmount),
                                 style: AppTextStyles.amountStyle(
                                   color: Theme.of(

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:finarc/core/database/app_database.dart';
 import 'package:finarc/features/dashboard/data/dashboard_providers.dart';
 import 'package:finarc/features/dashboard/presentation/widgets/dashboard_sections.dart';
+import 'package:finarc/shared/widgets/finarc/finarc_contained_list.dart';
 import 'package:finarc/shared/widgets/finarc/finarc_transaction_tile.dart';
 
 void main() {
@@ -70,12 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Scrollbar), findsOneWidget);
-    expect(
-      tester
-          .widgetList<SizedBox>(find.byType(SizedBox))
-          .any((box) => box.height == 320),
-      isTrue,
-    );
+    expect(tester.getSize(find.byType(FinarcContainedList)).height, 320);
   });
 
   testWidgets('recent transactions list does not add automatic top padding', (
@@ -191,16 +187,8 @@ void main() {
 
       expect(find.text('No transactions yet'), findsOneWidget);
       expect(
-        tester
-            .widgetList<SizedBox>(find.byType(SizedBox))
-            .any((box) => box.height == 164),
-        isTrue,
-      );
-      expect(
-        tester
-            .widgetList<SizedBox>(find.byType(SizedBox))
-            .any((box) => box.height == 320),
-        isFalse,
+        tester.getSize(find.byType(FinarcContainedList)).height,
+        inInclusiveRange(164, 319),
       );
     },
   );

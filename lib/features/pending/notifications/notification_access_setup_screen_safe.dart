@@ -53,83 +53,69 @@ class NotificationAccessSetupScreenSafe extends ConsumerWidget {
       body: settingsState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Settings error: $e')),
-        data: (settings) => LayoutBuilder(
-          builder: (context, constraints) {
-            final statusCard = _NotificationStatusCard(
-              isReady: hasNotificationAccess,
-              listenerAvailable: availableState,
-              accessState: accessState,
-              postNotifications: postNotificationsState,
-              onOpenSettings: () async {
-                await ref
-                    .read(_notificationPermissionServiceProvider)
-                    .openAccessSettings();
-                _refreshAccessState(ref);
-              },
-              onAllowNotifications: postNotificationsState.valueOrNull == false
-                  ? () async {
-                      await ref
-                          .read(_notificationPermissionServiceProvider)
-                          .requestPostNotificationsPermission();
-                      _refreshAccessState(ref);
-                    }
-                  : null,
-              onRefresh: () => _refreshAccessState(ref),
-            );
+        data: (settings) {
+          final statusCard = _NotificationStatusCard(
+            isReady: hasNotificationAccess,
+            listenerAvailable: availableState,
+            accessState: accessState,
+            postNotifications: postNotificationsState,
+            onOpenSettings: () async {
+              await ref
+                  .read(_notificationPermissionServiceProvider)
+                  .openAccessSettings();
+              _refreshAccessState(ref);
+            },
+            onAllowNotifications: postNotificationsState.valueOrNull == false
+                ? () async {
+                    await ref
+                        .read(_notificationPermissionServiceProvider)
+                        .requestPostNotificationsPermission();
+                    _refreshAccessState(ref);
+                  }
+                : null,
+            onRefresh: () => _refreshAccessState(ref),
+          );
 
-            final sourcesCard = _FinancialAppSourcesCard(
-              detectionEnabled: settings.notificationDetectionEnabled,
-              showLocalNotifications: settings.showDetectionNotifications,
-              paymentAppNotifications: settings.paymentAppNotificationsEnabled,
-              onDetectionChanged: (value) async {
-                final hasAccess = await ref.read(
-                  _notificationAccessStateProvider.future,
-                );
-                if (value && !hasAccess) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Enable Android notification access before turning on detection.',
-                      ),
+          final sourcesCard = _FinancialAppSourcesCard(
+            detectionEnabled: settings.notificationDetectionEnabled,
+            showLocalNotifications: settings.showDetectionNotifications,
+            paymentAppNotifications: settings.paymentAppNotificationsEnabled,
+            onDetectionChanged: (value) async {
+              final hasAccess = await ref.read(
+                _notificationAccessStateProvider.future,
+              );
+              if (value && !hasAccess) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Enable Android notification access before turning on detection.',
                     ),
-                  );
-                  return;
-                }
-                await ref
-                    .read(detectionSettingsProvider.notifier)
-                    .applyChanges(notificationDetectionEnabled: value);
-              },
-              onShowLocalChanged: (value) => ref
+                  ),
+                );
+                return;
+              }
+              await ref
                   .read(detectionSettingsProvider.notifier)
-                  .applyChanges(showDetectionNotifications: value),
-              onPaymentAppsChanged: (value) => ref
-                  .read(detectionSettingsProvider.notifier)
-                  .applyChanges(paymentAppNotificationsEnabled: value),
-            );
+                  .applyChanges(notificationDetectionEnabled: value);
+            },
+            onShowLocalChanged: (value) => ref
+                .read(detectionSettingsProvider.notifier)
+                .applyChanges(showDetectionNotifications: value),
+            onPaymentAppsChanged: (value) => ref
+                .read(detectionSettingsProvider.notifier)
+                .applyChanges(paymentAppNotificationsEnabled: value),
+          );
 
-            final wide = constraints.maxWidth >= 620;
-            return ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: statusCard),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(child: sourcesCard),
-                    ],
-                  )
-                else ...[
-                  statusCard,
-                  const SizedBox(height: AppSpacing.sm),
-                  sourcesCard,
-                ],
-              ],
-            );
-          },
-        ),
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              statusCard,
+              const SizedBox(height: AppSpacing.sm),
+              sourcesCard,
+            ],
+          );
+        },
       ),
     );
   }

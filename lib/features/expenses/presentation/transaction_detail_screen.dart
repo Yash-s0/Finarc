@@ -394,6 +394,7 @@ class _TransactionDetailScreenState
                     if (formCashback > 0) ...[
                       const SizedBox(height: AppSpacing.xs),
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: _cashbackDestinationType,
                         decoration: const InputDecoration(
                           labelText: 'Cashback destination',
@@ -410,6 +411,7 @@ class _TransactionDetailScreenState
                       if (_shouldShowCashbackDestinationSourcePicker) ...[
                         const SizedBox(height: AppSpacing.xs),
                         DropdownButtonFormField<int>(
+                          isExpanded: true,
                           initialValue: _cashbackDestinationId,
                           decoration: InputDecoration(
                             labelText: _cashbackDestinationSourceLabel,
@@ -913,9 +915,18 @@ class _TransactionDetailScreenState
     return Row(
       children: [
         Expanded(
+          flex: 2,
           child: Text(label, style: Theme.of(context).textTheme.labelMedium),
         ),
-        Text(value, style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          flex: 3,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
       ],
     );
   }

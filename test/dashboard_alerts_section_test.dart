@@ -41,7 +41,7 @@ void main() {
     expect(find.text('1 card bill due soon'), findsOneWidget);
   });
 
-  testWidgets('alerts stay side by side on wider widths', (tester) async {
+  testWidgets('alerts stack the same way on wider widths', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -64,6 +64,7 @@ void main() {
     expect(tester.widgetList<FinarcCard>(cardsFinder).length, 2);
     final firstRect = tester.getRect(cardsFinder.at(0));
     final secondRect = tester.getRect(cardsFinder.at(1));
-    expect(secondRect.left, greaterThan(firstRect.left));
+    expect(secondRect.left, firstRect.left);
+    expect(secondRect.top, greaterThan(firstRect.bottom));
   });
 }

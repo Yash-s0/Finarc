@@ -214,7 +214,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xs),
-                      Text(
+                      FinarcAmountText(
                         inr(amountValue),
                         style: AppTextStyles.amountStyle(
                           color: Theme.of(context).colorScheme.onSurface,

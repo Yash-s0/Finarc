@@ -118,13 +118,19 @@ class FinarcPaymentSelector extends StatelessWidget {
             _buildSourcePickerCard(context)
           else
             DropdownButtonFormField<int>(
+              isExpanded: true,
               initialValue: selectedSourceId,
               decoration: InputDecoration(labelText: sourceLabel),
               items: sources
                   .map(
                     (item) => DropdownMenuItem<int>(
                       value: item.id,
-                      child: Text(item.label),
+                      // Shrinks rather than cutting off the balance, which
+                      // comes last in the label.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(item.label, maxLines: 1),
+                      ),
                     ),
                   )
                   .toList(growable: false),

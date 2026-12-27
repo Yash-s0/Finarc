@@ -42,6 +42,8 @@ class SplitBalanceDetailScreen extends ConsumerWidget {
                             entry.member.isCurrentUser
                                 ? '${entry.member.name} (You)'
                                 : entry.member.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         Text(
@@ -69,10 +71,21 @@ class SplitBalanceDetailScreen extends ConsumerWidget {
                     child: FinarcCard(
                       child: Row(
                         children: [
-                          Expanded(child: Text(fromName)),
+                          Expanded(
+                            child: Text(
+                              fromName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           const Icon(Icons.arrow_forward_rounded, size: 16),
                           Expanded(
-                            child: Text(toName, textAlign: TextAlign.end),
+                            child: Text(
+                              toName,
+                              textAlign: TextAlign.end,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Text(

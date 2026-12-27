@@ -77,7 +77,7 @@ class AccountsOverviewScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
+                    FinarcAmountText(
                       inr(data.liquid),
                       style: AppTextStyles.amountStyle(
                         color: Theme.of(context).colorScheme.onSurface,
@@ -292,7 +292,7 @@ class AccountsOverviewScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.labelSmall,
         ),
         const SizedBox(height: AppSpacing.xxs),
-        Text(
+        FinarcAmountText(
           amount,
           style: AppTextStyles.amountStyle(
             color: Theme.of(context).colorScheme.onSurface,

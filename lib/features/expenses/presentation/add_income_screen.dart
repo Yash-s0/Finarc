@@ -232,6 +232,7 @@ class _AddIncomeScreenState extends ConsumerState<AddIncomeScreen> {
                             const FinarcSectionHeader(title: 'Category'),
                             const SizedBox(height: AppSpacing.xs),
                             DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: _category,
                               decoration: const InputDecoration(),
                               items: _incomeCategories

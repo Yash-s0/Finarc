@@ -166,11 +166,11 @@ void main() {
     await tester.pumpWidget(wrap(db, const AddExpenseScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Chai Point ·'), findsOneWidget);
-    expect(find.textContaining('Swiggy ·'), findsOneWidget);
+    expect(find.text('Chai Point'), findsOneWidget);
+    expect(find.text('Swiggy'), findsOneWidget);
     expect(find.textContaining('Old Cafe'), findsNothing);
 
-    await tester.tap(find.textContaining('Chai Point ·'));
+    await tester.tap(find.text('Chai Point'));
     await tester.pumpAndSettle();
     await scrollTo(tester, find.text('Save Expense'));
     await tester.tap(find.text('Save Expense'));
@@ -517,7 +517,7 @@ void main() {
     expect(find.textContaining('Saved Old dinner'), findsOneWidget);
     expect(await db.select(db.transactions).get(), hasLength(1));
     // The one just saved is offered as a recent expense straight away.
-    expect(find.textContaining('Old dinner ·'), findsOneWidget);
+    expect(find.text('Old dinner'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).at(0), '90');
     await tester.enterText(find.byType(TextFormField).at(1), 'Old tea');

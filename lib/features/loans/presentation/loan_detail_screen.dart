@@ -119,7 +119,7 @@ class LoanDetailScreen extends ConsumerWidget {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
+                    FinarcAmountText(
                       inr(data.loan.currentOutstanding),
                       style: AppTextStyles.amountStyle(
                         color: Theme.of(context).colorScheme.onSurface,

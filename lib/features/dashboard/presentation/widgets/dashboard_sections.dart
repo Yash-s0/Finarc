@@ -192,7 +192,7 @@ class NetWorthHeroCard extends StatelessWidget {
               ).textTheme.titleSmall?.copyWith(color: secondaryFg),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
+            FinarcAmountText(
               inr(data.netWorth),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
@@ -207,7 +207,7 @@ class NetWorthHeroCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     _spendTrendLabel(data.monthlySpendTrend),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: successColor,
@@ -264,7 +264,9 @@ class _MonthlySpendSummary extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < 330;
+        // Only on fold-out cover screens: the amounts shrink to fit before
+        // the row has to break up.
+        final compact = constraints.maxWidth < 240;
         final chips = [
           _TrendPill(
             label: 'Income',
@@ -1214,30 +1216,13 @@ class DashboardAlertsSection extends StatelessWidget {
     ];
     if (cards.isEmpty) return const SizedBox.shrink();
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stackVertically = constraints.maxWidth < 380 || cards.length == 1;
-        if (stackVertically) {
-          return Column(
-            children: [
-              for (var i = 0; i < cards.length; i++) ...[
-                cards[i],
-                if (i != cards.length - 1)
-                  const SizedBox(height: AppSpacing.xs),
-              ],
-            ],
-          );
-        }
-
-        return Row(
-          children: [
-            for (var i = 0; i < cards.length; i++) ...[
-              Expanded(child: cards[i]),
-              if (i != cards.length - 1) const SizedBox(width: AppSpacing.xs),
-            ],
-          ],
-        );
-      },
+    return Column(
+      children: [
+        for (var i = 0; i < cards.length; i++) ...[
+          cards[i],
+          if (i != cards.length - 1) const SizedBox(height: AppSpacing.xs),
+        ],
+      ],
     );
   }
 }
@@ -1249,8 +1234,6 @@ String dashboardDueSoonLabel(int count) {
 
 class RecentTransactionsSection extends StatelessWidget {
   const RecentTransactionsSection({super.key, required this.data});
-
-  static const double _compactTileEstimate = 72;
 
   final DashboardSnapshot data;
 
@@ -1272,7 +1255,6 @@ class RecentTransactionsSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           FinarcContainedList(
             itemCount: items.length,
-            itemExtentEstimate: _compactTileEstimate,
             emptyState: FinarcEmptyState(
               title: 'No transactions yet',
               subtitle: 'Add your first expense from quick actions.',

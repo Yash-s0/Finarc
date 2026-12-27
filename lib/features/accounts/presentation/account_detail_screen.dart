@@ -12,9 +12,6 @@ import '../data/accounts_providers.dart';
 class AccountDetailScreen extends ConsumerWidget {
   const AccountDetailScreen({super.key, required this.type, required this.id});
 
-  static const double _embeddedTransactionHeight = 320;
-  static const double _embeddedTransactionEstimate = 84;
-
   final String type;
   final int id;
 
@@ -112,7 +109,7 @@ class AccountDetailScreen extends ConsumerWidget {
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      Text(
+                      FinarcAmountText(
                         inr(data.balance),
                         style: AppTextStyles.amountStyle(
                           color: Theme.of(context).colorScheme.onSurface,
@@ -203,10 +200,7 @@ class AccountDetailScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       FinarcContainedList(
                         itemCount: data.txns.length,
-                        itemExtentEstimate: _embeddedTransactionEstimate,
-                        maxHeight: _embeddedTransactionHeight,
-                        physics: const NeverScrollableScrollPhysics(),
-                        showScrollbar: false,
+                        showAll: true,
                         emptyState: FinarcEmptyState(
                           title: 'No transactions found',
                           subtitle:
@@ -277,7 +271,7 @@ class AccountDetailScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.labelSmall,
         ),
         const SizedBox(height: AppSpacing.xxs),
-        Text(
+        FinarcAmountText(
           amount,
           style: AppTextStyles.amountStyle(
             color: color,

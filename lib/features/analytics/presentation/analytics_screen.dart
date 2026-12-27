@@ -649,16 +649,27 @@ class AnalyticsScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
-          maxLines: valueIsAmount ? 1 : 2,
-          overflow: TextOverflow.ellipsis,
-          style:
-              (valueIsAmount
-                      ? Theme.of(context).textTheme.titleMedium
-                      : Theme.of(context).textTheme.titleSmall)
-                  ?.copyWith(color: valueColor),
-        ),
+        if (valueIsAmount)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: valueColor),
+            ),
+          )
+        else
+          Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(color: valueColor),
+          ),
       ],
     );
   }

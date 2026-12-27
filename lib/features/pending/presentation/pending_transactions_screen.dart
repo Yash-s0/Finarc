@@ -601,7 +601,7 @@ class _ConfirmTransactionSheet extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(
+            FinarcAmountText(
               '${isIncome ? '+' : '-'}${inr(item.amount)}',
               style: AppTextStyles.amountStyle(
                 color: isIncome
@@ -888,7 +888,7 @@ class _DuplicateWarningSheet extends ConsumerWidget {
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: AppSpacing.xxs),
-                      Text(
+                      FinarcAmountText(
                         inr(existing.amount),
                         style: AppTextStyles.amountStyle(
                           color: Theme.of(context).colorScheme.onSurface,
@@ -917,7 +917,7 @@ class _DuplicateWarningSheet extends ConsumerWidget {
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: AppSpacing.xxs),
-                      Text(
+                      FinarcAmountText(
                         inr(pending.amount),
                         style: AppTextStyles.amountStyle(
                           color: Theme.of(context).colorScheme.onSurface,

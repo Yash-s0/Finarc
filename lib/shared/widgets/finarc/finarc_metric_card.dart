@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import 'finarc_amount_text.dart';
 import 'finarc_card.dart';
 
 class FinarcMetricCard extends StatelessWidget {
@@ -17,8 +18,11 @@ class FinarcMetricCard extends StatelessWidget {
     this.iconColor,
     this.iconBackgroundColor,
     this.minHeight,
-    this.titleMaxLines = 1,
   });
+
+  /// Row height for a grid of these. A width-to-height ratio would make them
+  /// too short on small phones and huge on tablets.
+  static const double gridRowHeight = 94;
 
   final String title;
   final String value;
@@ -28,7 +32,6 @@ class FinarcMetricCard extends StatelessWidget {
   final Color? iconColor;
   final Color? iconBackgroundColor;
   final double? minHeight;
-  final int titleMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -74,31 +77,27 @@ class FinarcMetricCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                 ],
                 Expanded(
-                  child: Text(
-                    title,
-                    maxLines: titleMaxLines,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelMedium?.copyWith(letterSpacing: 0.2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      title,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelMedium?.copyWith(letterSpacing: 0.2),
+                    ),
                   ),
                 ),
                 ?trailing,
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.amountStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 16,
-                  weight: FontWeight.w700,
-                ),
+            FinarcAmountText(
+              value,
+              style: AppTextStyles.amountStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                size: 16,
+                weight: FontWeight.w700,
               ),
             ),
           ],

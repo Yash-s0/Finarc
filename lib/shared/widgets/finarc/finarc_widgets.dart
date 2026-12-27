@@ -1,5 +1,6 @@
 export 'finarc_action_chip.dart';
 export 'finarc_account_tile.dart';
+export 'finarc_amount_text.dart';
 export 'finarc_app_bar.dart';
 export 'finarc_balance_card.dart';
 export 'finarc_bottom_sheet.dart';

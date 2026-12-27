@@ -147,6 +147,7 @@ class _AddSplitSettlementScreenState
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           DropdownButtonFormField<int>(
+                            isExpanded: true,
                             initialValue: _fromMemberId,
                             decoration: const InputDecoration(
                               labelText: 'From member',
@@ -159,6 +160,8 @@ class _AddSplitSettlementScreenState
                                       m.isCurrentUser
                                           ? '${m.name} (You)'
                                           : m.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 )
@@ -169,6 +172,7 @@ class _AddSplitSettlementScreenState
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           DropdownButtonFormField<int>(
+                            isExpanded: true,
                             initialValue: _toMemberId,
                             decoration: const InputDecoration(
                               labelText: 'To member',
@@ -181,6 +185,8 @@ class _AddSplitSettlementScreenState
                                       m.isCurrentUser
                                           ? '${m.name} (You)'
                                           : m.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 )

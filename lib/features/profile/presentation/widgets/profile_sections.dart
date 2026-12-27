@@ -1003,7 +1003,12 @@ class _ThemeModeButton extends StatelessWidget {
           children: [
             Icon(icon, size: 18),
             const SizedBox(width: AppSpacing.xs),
-            Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, maxLines: 1),
+              ),
+            ),
           ],
         ),
       ),

@@ -32,29 +32,52 @@ class SmsAccessSetupScreen extends ConsumerWidget {
       body: settingsState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(child: Text('Error: $error')),
-        data: (settings) => LayoutBuilder(
-          builder: (context, constraints) {
-            final statusCard = _SmsStatusCard(
-              isReady: hasSmsAccess,
-              smsPermission: smsPermission,
-              readSmsPermission: readSmsPermission,
-              receiverEnabled: receiverEnabled,
-              smsIngestionAvailable: smsIngestionAvailable,
-              permanentlyDenied:
-                  !hasSmsAccess &&
-                  settings.smsPermissionAskedAt != null &&
-                  permissionRationale.valueOrNull == false,
-              onManagePermissions: () async {
-                if (!smsIngestionAvailable) return;
-                if (hasSmsAccess) {
-                  await ref
-                      .read(smsPermissionServiceProvider)
-                      .openAppPermissionSettings();
-                  ref.invalidate(smsPermissionStatusProvider);
-                  ref.invalidate(smsRuntimeDiagnosticsProvider);
-                  return;
-                }
+        data: (settings) {
+          final statusCard = _SmsStatusCard(
+            isReady: hasSmsAccess,
+            smsPermission: smsPermission,
+            readSmsPermission: readSmsPermission,
+            receiverEnabled: receiverEnabled,
+            smsIngestionAvailable: smsIngestionAvailable,
+            permanentlyDenied:
+                !hasSmsAccess &&
+                settings.smsPermissionAskedAt != null &&
+                permissionRationale.valueOrNull == false,
+            onManagePermissions: () async {
+              if (!smsIngestionAvailable) return;
+              if (hasSmsAccess) {
+                await ref
+                    .read(smsPermissionServiceProvider)
+                    .openAppPermissionSettings();
+                ref.invalidate(smsPermissionStatusProvider);
+                ref.invalidate(smsRuntimeDiagnosticsProvider);
+                return;
+              }
 
+              final granted = await ref
+                  .read(smsPermissionServiceProvider)
+                  .requestReceivePermission();
+              await ref
+                  .read(detectionSettingsProvider.notifier)
+                  .applyChanges(
+                    smsPermissionAskedAt: DateTime.now(),
+                    smsDetectionEnabled: granted,
+                  );
+              ref.read(smsPermissionCachedProvider.notifier).state = granted;
+              ref.invalidate(smsPermissionStatusProvider);
+              ref.invalidate(smsPermissionRationaleProvider);
+              ref.invalidate(smsRuntimeDiagnosticsProvider);
+            },
+          );
+
+          final detectionCard = _SmsDetectionCard(
+            smsDetectionEnabled: settings.smsDetectionEnabled,
+            smsBackfillEnabled: settings.smsBackfillEnabled,
+            smsBackfillDays: settings.smsBackfillDays,
+            smsIngestionAvailable: smsIngestionAvailable,
+            hasSmsAccess: hasSmsAccess,
+            onDetectionChanged: (value) async {
+              if (value && !hasSmsAccess) {
                 final granted = await ref
                     .read(smsPermissionServiceProvider)
                     .requestReceivePermission();
@@ -68,134 +91,96 @@ class SmsAccessSetupScreen extends ConsumerWidget {
                 ref.invalidate(smsPermissionStatusProvider);
                 ref.invalidate(smsPermissionRationaleProvider);
                 ref.invalidate(smsRuntimeDiagnosticsProvider);
-              },
-            );
-
-            final detectionCard = _SmsDetectionCard(
-              smsDetectionEnabled: settings.smsDetectionEnabled,
-              smsBackfillEnabled: settings.smsBackfillEnabled,
-              smsBackfillDays: settings.smsBackfillDays,
-              smsIngestionAvailable: smsIngestionAvailable,
-              hasSmsAccess: hasSmsAccess,
-              onDetectionChanged: (value) async {
-                if (value && !hasSmsAccess) {
-                  final granted = await ref
-                      .read(smsPermissionServiceProvider)
-                      .requestReceivePermission();
-                  await ref
-                      .read(detectionSettingsProvider.notifier)
-                      .applyChanges(
-                        smsPermissionAskedAt: DateTime.now(),
-                        smsDetectionEnabled: granted,
-                      );
-                  ref.read(smsPermissionCachedProvider.notifier).state =
-                      granted;
-                  ref.invalidate(smsPermissionStatusProvider);
-                  ref.invalidate(smsPermissionRationaleProvider);
-                  ref.invalidate(smsRuntimeDiagnosticsProvider);
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        granted
-                            ? 'Incoming SMS detection enabled.'
-                            : 'Incoming SMS detection permission was denied.',
-                      ),
-                    ),
-                  );
-                  return;
-                }
-                await ref
-                    .read(detectionSettingsProvider.notifier)
-                    .applyChanges(smsDetectionEnabled: value);
-              },
-              onBackfillChanged: (value) => ref
-                  .read(detectionSettingsProvider.notifier)
-                  .applyChanges(smsBackfillEnabled: value),
-              onBackfillDaysChanged: (value) => ref
-                  .read(detectionSettingsProvider.notifier)
-                  .applyChanges(smsBackfillDays: value),
-              onReviewPastSms: smsIngestionAvailable
-                  ? () => context.push(AppRoutes.smsRecovery)
-                  : null,
-              onQueueBackfill: () async {
-                if (!smsIngestionAvailable) return;
-                final hasReadAccess = await ref
-                    .read(smsPermissionServiceProvider)
-                    .isReadPermissionGranted();
-                if (!hasReadAccess) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Past SMS access is required before backfill.',
-                      ),
-                    ),
-                  );
-                  return;
-                }
-                final count = await ref
-                    .read(smsPermissionServiceProvider)
-                    .scanRecentSms(settings.smsBackfillDays);
-                await ref
-                    .read(detectionSettingsProvider.notifier)
-                    .applyChanges(
-                      smsLastScannedAt: DateTime.now(),
-                      smsBackfillEnabled: true,
-                    );
-                ref.invalidate(smsPermissionStatusProvider);
-                ref.invalidate(smsReadPermissionStatusProvider);
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Queued $count SMS messages for parsing.'),
+                    content: Text(
+                      granted
+                          ? 'Incoming SMS detection enabled.'
+                          : 'Incoming SMS detection permission was denied.',
+                    ),
                   ),
                 );
-              },
-            );
-
-            final diagnosticsCard = FinarcCard(
-              padding: EdgeInsets.zero,
-              useShadow: false,
-              radius: AppRadius.lg,
-              child: ExpansionTile(
-                title: const Text('Advanced diagnostics'),
-                childrenPadding: const EdgeInsets.fromLTRB(
-                  AppSpacing.sm,
-                  0,
-                  AppSpacing.sm,
-                  AppSpacing.sm,
+                return;
+              }
+              await ref
+                  .read(detectionSettingsProvider.notifier)
+                  .applyChanges(smsDetectionEnabled: value);
+            },
+            onBackfillChanged: (value) => ref
+                .read(detectionSettingsProvider.notifier)
+                .applyChanges(smsBackfillEnabled: value),
+            onBackfillDaysChanged: (value) => ref
+                .read(detectionSettingsProvider.notifier)
+                .applyChanges(smsBackfillDays: value),
+            onReviewPastSms: smsIngestionAvailable
+                ? () => context.push(AppRoutes.smsRecovery)
+                : null,
+            onQueueBackfill: () async {
+              if (!smsIngestionAvailable) return;
+              final hasReadAccess = await ref
+                  .read(smsPermissionServiceProvider)
+                  .isReadPermissionGranted();
+              if (!hasReadAccess) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Past SMS access is required before backfill.',
+                    ),
+                  ),
+                );
+                return;
+              }
+              final count = await ref
+                  .read(smsPermissionServiceProvider)
+                  .scanRecentSms(settings.smsBackfillDays);
+              await ref
+                  .read(detectionSettingsProvider.notifier)
+                  .applyChanges(
+                    smsLastScannedAt: DateTime.now(),
+                    smsBackfillEnabled: true,
+                  );
+              ref.invalidate(smsPermissionStatusProvider);
+              ref.invalidate(smsReadPermissionStatusProvider);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Queued $count SMS messages for parsing.'),
                 ),
-                children: [
-                  _smsDiagnostics(context, runtimeDiagnostics, diagnostics),
-                ],
-              ),
-            );
+              );
+            },
+          );
 
-            final wide = constraints.maxWidth >= 620;
-            return ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
+          final diagnosticsCard = FinarcCard(
+            padding: EdgeInsets.zero,
+            useShadow: false,
+            radius: AppRadius.lg,
+            child: ExpansionTile(
+              title: const Text('Advanced diagnostics'),
+              childrenPadding: const EdgeInsets.fromLTRB(
+                AppSpacing.sm,
+                0,
+                AppSpacing.sm,
+                AppSpacing.sm,
+              ),
               children: [
-                if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: statusCard),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(child: detectionCard),
-                    ],
-                  )
-                else ...[
-                  statusCard,
-                  const SizedBox(height: AppSpacing.sm),
-                  detectionCard,
-                ],
-                const SizedBox(height: AppSpacing.sm),
-                diagnosticsCard,
+                _smsDiagnostics(context, runtimeDiagnostics, diagnostics),
               ],
-            );
-          },
-        ),
+            ),
+          );
+
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              statusCard,
+              const SizedBox(height: AppSpacing.sm),
+              detectionCard,
+              const SizedBox(height: AppSpacing.sm),
+              diagnosticsCard,
+            ],
+          );
+        },
       ),
     );
   }
