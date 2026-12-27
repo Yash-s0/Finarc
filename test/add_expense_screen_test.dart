@@ -482,6 +482,101 @@ void main() {
     expect(saved.recoverableAmount, isNull);
   });
 
+  testWidgets('Save & Add Another keeps date and source for the next one', (
+    tester,
+  ) async {
+    final db = await createDb(banks: 2);
+    addTearDown(() async => db.close());
+    final past = DateTime.now().subtract(const Duration(days: 40));
+
+    await tester.pumpWidget(wrap(db, AddExpenseScreen(initialDateTime: past)));
+    await tester.pumpAndSettle();
+
+    await scrollTo(tester, find.byKey(const Key('expense-mode-bank')));
+    await tester.tap(find.byKey(const Key('expense-mode-bank')));
+    await tester.pumpAndSettle();
+    final picker = find.byKey(const ValueKey('source-picker-bank')).first;
+    await tester.ensureVisible(picker);
+    await tester.pumpAndSettle();
+    await tester.tap(picker);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Kotak Salary 2').last);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), '450');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Old dinner');
+    await tester.pumpAndSettle();
+    // A double tap must still save only once.
+    await tester.tap(find.text('Save & Add Another'));
+    await tester.tap(find.text('Save & Add Another'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Expense'), findsOneWidget);
+    expect(find.textContaining('Saved Old dinner'), findsOneWidget);
+    expect(await db.select(db.transactions).get(), hasLength(1));
+    // The one just saved is offered as a recent expense straight away.
+    expect(find.textContaining('Old dinner ·'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), '90');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Old tea');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Expense'));
+    await tester.pumpAndSettle();
+
+    final saved = await db.select(db.transactions).get();
+    expect(saved.map((t) => t.title), ['Old dinner', 'Old tea']);
+    expect(saved.map((t) => t.amount), [450, 90]);
+    expect(saved.map((t) => t.paymentSourceType).toSet(), {'bank'});
+    expect(saved.map((t) => t.paymentSourceId).toSet(), {2});
+    for (final t in saved) {
+      expect(
+        (
+          t.transactionDate.year,
+          t.transactionDate.month,
+          t.transactionDate.day,
+        ),
+        (past.year, past.month, past.day),
+      );
+    }
+    final banks = await db.select(db.bankAccounts).get();
+    expect(banks.map((b) => b.currentBalance), [25000, 25000]);
+  });
+
+  testWidgets('Save & Add Another shows the new balance', (tester) async {
+    final db = await createDb();
+    addTearDown(() async => db.close());
+
+    await tester.pumpWidget(wrap(db, const AddExpenseScreen()));
+    await tester.pumpAndSettle();
+    await enterAmount(tester, '100');
+    await scrollTo(tester, find.byKey(const Key('expense-mode-bank')));
+    await tester.tap(find.byKey(const Key('expense-mode-bank')));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.textContaining('Using account'));
+    expect(find.textContaining('25,000'), findsOneWidget);
+
+    await tester.tap(find.text('Save & Add Another'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.textContaining('Using account'));
+    expect(find.textContaining('24,900'), findsOneWidget);
+  });
+
+  testWidgets('Past dates say the balance will not change', (tester) async {
+    final db = await createDb();
+    addTearDown(() async => db.close());
+
+    await tester.pumpWidget(wrap(db, const AddExpenseScreen()));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Yesterday'));
+    expect(find.textContaining('Past date:'), findsNothing);
+
+    await tester.tap(find.text('Yesterday'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Past date:'), findsOneWidget);
+  });
+
   testWidgets('Add Expense bottom button is visible and bottom-aligned', (
     tester,
   ) async {

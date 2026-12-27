@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -187,14 +188,14 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                     title: 'No transactions yet',
                     subtitle: hasActiveFilters
                         ? 'Clear filters or adjust your search to see more activity.'
-                        : 'Add your first expense or enable detection to start tracking.',
+                        : 'Add your first expense, or bring in older ones from your bank SMS.',
                     actionLabel: 'Add Expense',
                     actionIcon: Icons.add,
                     onAction: () => context.push('/expenses/add'),
-                    secondaryActionLabel: 'Enable Notification Detection',
-                    secondaryActionIcon: Icons.notifications_active_outlined,
+                    secondaryActionLabel: 'Import Past SMS',
+                    secondaryActionIcon: Icons.history_rounded,
                     onSecondaryAction: () =>
-                        context.push('/notifications/setup'),
+                        context.push(AppRoutes.smsRecovery),
                   )
                 else
                   ...grouped.entries.map((entry) {

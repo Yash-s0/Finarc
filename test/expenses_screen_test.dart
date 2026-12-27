@@ -139,7 +139,7 @@ void main() {
 
     expect(find.text('No transactions yet'), findsOneWidget);
     expect(find.text('Add Expense'), findsOneWidget);
-    expect(find.text('Enable Notification Detection'), findsOneWidget);
+    expect(find.text('Import Past SMS'), findsOneWidget);
   });
 
   testWidgets('date range uses popup calendar and blocks future months', (

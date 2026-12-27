@@ -72,6 +72,7 @@ void main() {
     expect(find.text('Quick actions'), findsOneWidget);
     expect(find.text('Review Pending'), findsOneWidget);
     expect(find.text('Paste Message'), findsOneWidget);
+    expect(find.text('Import Past SMS'), findsOneWidget);
 
     await tester.tapAt(const Offset(20, 20));
     await tester.pumpAndSettle();
